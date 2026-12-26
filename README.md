@@ -52,7 +52,7 @@ On weekends, holidays, and winter picnic seasons, families visiting Bokaro's fla
 | **Jawaharlal Nehru Biological Park (Zoo)** | Sector 4 | **₹30** | ₹15 / ₹15 | Boat Riding (₹50) · Bull Ride (₹40) · Mowgli Express (₹20) |
 | **City Park** | Sector 3 | **₹20** | ₹10 / ₹10 | Boat Riding (₹50) · Bull Ride (₹40) · Rope Ascending (₹60) |
 | **Garga Dam Eco Park** | NH-23 Outskirts | **₹20** | ₹10 / ₹10 | Boat Riding (₹50) · Rope Ascending (₹60) |
-| **Sector 11 Adventure Garden** | Sector 11 | **₹20** | ₹10 / ₹10 | Bull Ride (₹40) · Rope Ascending (₹60) · Boat Riding (₹50) |
+| **Surya Surovar Park** | Sector 1 | **₹20** | ₹10 / ₹10 | Bull Ride (₹40) · Rope Ascending (₹60) · Boat Riding (₹50) |
 
 ---
 

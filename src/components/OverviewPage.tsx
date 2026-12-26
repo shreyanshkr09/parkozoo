@@ -47,8 +47,8 @@ const ZONE_MEDIA: Record<ParkZoneId, { img: string; rating: string; reviews: num
     img: '/images/sec11-park.jpg',
     rating: '4.6',
     reviews: 118,
-    distance: '12 min from City Centre',
-    badge: 'Budget Friendly',
+    distance: '8 min from Camp 2',
+    badge: 'Tiranga Park',
   },
 };
 
