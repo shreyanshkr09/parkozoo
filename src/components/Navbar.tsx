@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Menu, Trees, X } from 'lucide-react';
 import type { NavTab } from '../types';
 
 interface NavbarProps {
@@ -10,45 +10,36 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string }> = [
-  { id: 'overview', label: 'PARKS & ZOO' },
-  { id: 'scanner', label: 'GATE SCANNER' },
-  { id: 'operations', label: 'OPERATIONS' },
-  { id: 'pipeline', label: 'OLAKE' },
-  { id: 'contribute', label: 'SWOC' },
+  { id: 'overview', label: 'Home' },
+  { id: 'scanner', label: 'Gate Scanner' },
+  { id: 'operations', label: 'Operations' },
+  { id: 'pipeline', label: 'OLake' },
+  { id: 'contribute', label: 'SWoC' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCount, avgWaitMin }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#242424] bg-[#0E0E0E]/95 backdrop-blur-md no-print">
-      <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between px-5 sm:px-8 lg:px-12">
-        {/* Geometric Logo matching reference */}
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 no-print">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between rounded-2xl bg-[#14532D]/95 px-5 sm:px-7 text-white shadow-lg shadow-[#0B2B17]/20 backdrop-blur-md">
+        {/* Brand */}
         <button
           onClick={() => onSelect('overview')}
-          className="flex items-center gap-3 text-left group cursor-pointer"
+          className="flex items-center gap-2.5 text-left cursor-pointer group"
         >
-          <svg
-            width="28"
-            height="18"
-            viewBox="0 0 28 18"
-            fill="none"
-            className="text-white transition-transform group-hover:scale-105"
-            aria-hidden="true"
-          >
-            <path d="M0 18L7 0H12L5 18H0Z" fill="currentColor" />
-            <path d="M10 18L17 0H22L15 18H10Z" fill="#C6F61E" />
-            <path d="M20 18L24.5 6.5H28L23.5 18H20Z" fill="currentColor" />
-          </svg>
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-lg font-bold tracking-tight text-white">GateFlow</span>
-            <span className="hidden sm:inline font-mono text-[10px] font-medium uppercase tracking-widest text-[#777]">
-              BOKARO
-            </span>
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#86DC1A] text-[#0D2615] transition-transform group-hover:scale-105">
+            <Trees className="h-5 w-5" />
+          </div>
+          <div className="leading-tight">
+            <span className="font-display text-base font-extrabold tracking-tight text-white">GateFlow</span>
+            <p className="hidden sm:block text-[10px] font-medium tracking-wider text-emerald-200 uppercase">
+              Bokaro · OLake
+            </p>
           </div>
         </button>
 
-        {/* Center Nav — uppercase monospace like screenshot */}
+        {/* Centered Nav Links matching screenshot 1 */}
         <nav className="hidden lg:flex items-center gap-7">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
@@ -56,13 +47,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCou
               <button
                 key={item.id}
                 onClick={() => onSelect(item.id)}
-                className={`relative font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
-                  active ? 'text-[#C6F61E]' : 'text-[#9A9A9A] hover:text-white'
+                className={`relative text-sm font-semibold transition-colors cursor-pointer ${
+                  active ? 'text-[#A8F542]' : 'text-white/90 hover:text-[#A8F542]'
                 }`}
               >
                 {item.label}
                 {item.id === 'pipeline' && unsyncedCount > 0 && (
-                  <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center bg-[#C6F61E] px-1 font-mono text-[9px] font-bold text-[#0E0E0E]">
+                  <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#86DC1A] px-1 font-mono text-[10px] font-bold text-[#0D2615]">
                     {unsyncedCount}
                   </span>
                 )}
@@ -71,28 +62,26 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCou
           })}
         </nav>
 
-        {/* Right Telemetry + Electric Lime CTA */}
-        <div className="flex items-center gap-4">
+        {/* Right Live Indicator + Lime Pill CTA matching screenshot 1 */}
+        <div className="flex items-center gap-3">
           <button
             onClick={() => onSelect('operations')}
-            className="hidden sm:flex items-center gap-2 font-mono text-[11px] tracking-wider text-[#B3B3B3] hover:text-white transition-colors cursor-pointer"
-            title="Live average QR gate wait time"
+            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
           >
-            <span className="h-1.5 w-1.5 bg-[#C6F61E] animate-pulse-soft" />
-            <span>AVG WAIT {avgWaitMin}M</span>
+            <span className="h-2 w-2 rounded-full bg-[#86DC1A] animate-pulse-soft" />
+            <span>{avgWaitMin}m wait</span>
           </button>
 
           <button
             onClick={() => onSelect('book')}
-            className="btn-lime hidden sm:inline-flex items-center gap-2 px-4 py-2.5 text-[11px] cursor-pointer"
+            className="btn-lime-pill hidden sm:inline-flex items-center px-5 py-2 text-sm cursor-pointer"
           >
-            <span>BOOK A PASS</span>
-            <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
+            Book Now
           </button>
 
           <button
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center border border-[#2C2C2C] text-white lg:hidden cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white lg:hidden cursor-pointer"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -102,34 +91,29 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCou
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[#242424] bg-[#0E0E0E] px-5 py-4 lg:hidden space-y-2">
-          {NAV_ITEMS.map((item) => {
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  onSelect(item.id);
-                  setMobileOpen(false);
-                }}
-                className={`flex w-full items-center justify-between border-b border-[#1E1E1E] py-3 font-mono text-xs uppercase tracking-widest cursor-pointer ${
-                  active ? 'text-[#C6F61E]' : 'text-[#D4D4D4]'
-                }`}
-              >
-                <span>{item.label}</span>
-                <ArrowUpRight className="h-4 w-4 opacity-70" />
-              </button>
-            );
-          })}
+        <div className="mx-auto mt-2 max-w-7xl rounded-2xl bg-[#103E22] p-4 text-white shadow-xl lg:hidden space-y-2">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => {
+                onSelect(item.id);
+                setMobileOpen(false);
+              }}
+              className={`block w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold cursor-pointer ${
+                activeTab === item.id ? 'bg-white/15 text-[#A8F542]' : 'hover:bg-white/10'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
           <button
             onClick={() => {
               onSelect('book');
               setMobileOpen(false);
             }}
-            className="btn-lime mt-3 flex w-full items-center justify-center gap-2 py-3 text-xs cursor-pointer"
+            className="btn-lime-pill mt-2 w-full py-2.5 text-sm cursor-pointer"
           >
-            <span>BOOK A PASS</span>
-            <ArrowUpRight className="h-4 w-4" />
+            Book Now
           </button>
         </div>
       )}

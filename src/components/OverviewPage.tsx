@@ -1,5 +1,18 @@
-import React from 'react';
-import { ArrowUpRight, Cloud, Database, Layers, QrCode, ShieldCheck, Zap } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  Clock,
+  Cloud,
+  Database,
+  Heart,
+  Layers,
+  MapPin,
+  QrCode,
+  Search,
+  ShieldCheck,
+  Star,
+  Zap,
+} from 'lucide-react';
 import type { DashboardMetrics, NavTab, ParkZoneId } from '../types';
 
 interface OverviewPageProps {
@@ -8,256 +21,466 @@ interface OverviewPageProps {
   onBookZone: (zone: ParkZoneId) => void;
 }
 
+const ZONE_MEDIA: Record<ParkZoneId, { img: string; rating: string; reviews: number; distance: string; badge: string }> = {
+  'jn-zoo': {
+    img: '/images/jn-zoo.jpg',
+    rating: '4.9',
+    reviews: 312,
+    distance: '10 min from Bokaro Centre',
+    badge: 'Flagship Zoo',
+  },
+  'city-park': {
+    img: '/images/city-park.jpg',
+    rating: '4.8',
+    reviews: 248,
+    distance: '8 min from Sector 4',
+    badge: 'Most Popular',
+  },
+  'garga-dam': {
+    img: '/images/garga-dam.jpg',
+    rating: '4.7',
+    reviews: 164,
+    distance: '25 min via NH-23',
+    badge: 'Sunset Escape',
+  },
+  'sec11-park': {
+    img: '/images/sec11-park.jpg',
+    rating: '4.6',
+    reviews: 118,
+    distance: '12 min from City Centre',
+    badge: 'Budget Friendly',
+  },
+};
+
+const FILTERS = ['All', 'Zoo', 'Parks', 'Boat Riding', 'Bull Ride', 'Rope Ascending'] as const;
+type FilterKey = (typeof FILTERS)[number];
+
 export const OverviewPage: React.FC<OverviewPageProps> = ({ metrics, onNavigate, onBookZone }) => {
+  const [search, setSearch] = useState('');
+  const [activeFilter, setActiveFilter] = useState<FilterKey>('All');
+  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+
   const kpis = metrics?.kpis;
   const gates = metrics?.gates ?? [];
   const zones = metrics?.zones ?? [];
-  const bestGate = [...gates].sort((a, b) => a.est_wait_minutes - b.est_wait_minutes)[0];
+
+  const filteredZones = useMemo(() => {
+    return zones.filter((z) => {
+      const q = search.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        z.name.toLowerCase().includes(q) ||
+        z.sector.toLowerCase().includes(q) ||
+        z.rides.some((r) => r.name.toLowerCase().includes(q));
+
+      if (!matchesSearch) return false;
+      if (activeFilter === 'All') return true;
+      if (activeFilter === 'Zoo') return z.category === 'ZOO';
+      if (activeFilter === 'Parks') return z.category === 'PARK';
+      return z.rides.some((r) => r.name.toLowerCase() === activeFilter.toLowerCase());
+    });
+  }, [zones, search, activeFilter]);
+
+  const scrollToFeatured = () => {
+    document.getElementById('featured-parks')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <div className="pb-20 space-y-20">
-      {/* SIGNATURE HERO — modeled directly on the uploaded dark brutalist layout */}
-      <section className="pt-8 sm:pt-14">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-          <div className="flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#A3A3A3]">
-            <span className="inline-block h-1.5 w-1.5 bg-[#C6F61E]" />
-            <span>BOKARO STEEL CITY · QUEUE-LESS ENTRY</span>
-          </div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#7A7A7A]">
-            OLAKE: <span className="text-[#C6F61E]">KAFKA + S3 → ICEBERG</span>
+    <div className="space-y-0">
+      {/* 1. HERO — inspired by Reference Image 1 */}
+      <section className="relative -mt-[76px] min-h-[600px] sm:min-h-[650px] w-full overflow-hidden flex items-center">
+        <img
+          src="/images/hero-bokaro.jpg"
+          alt="Lush misty lake and park sanctuary in Bokaro"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#092113]/85 via-[#0B2817]/55 to-[#092113]/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#092113]/75 via-transparent to-[#092113]/40" />
+
+        <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 pt-28 pb-16">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+            {/* Search Pill matching left floating search bar */}
+            <div className="lg:col-span-5 flex flex-col gap-4 items-start">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-100 backdrop-blur-md border border-white/20">
+                <span className="h-2 w-2 rounded-full bg-[#86DC1A] animate-pulse-soft" />
+                <span>Live Avg QR Wait: {kpis?.avgWaitMin ?? 4.8} min · -{kpis?.congestionReliefPct ?? 78}% line</span>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  scrollToFeatured();
+                }}
+                className="flex w-full max-w-md items-center rounded-full bg-white/85 pl-5 pr-2 py-1.5 shadow-2xl backdrop-blur-md"
+              >
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search parks, zoo, boat or bull ride..."
+                  className="flex-1 bg-transparent text-sm font-medium text-[#102618] placeholder:text-[#4F6657] outline-none"
+                />
+                <button
+                  type="submit"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#14532D] text-white hover:bg-[#0D391E] transition-colors cursor-pointer"
+                  aria-label="Search parks"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
+              </form>
+            </div>
+
+            {/* Right Bold Headline matching reference 1 */}
+            <div className="lg:col-span-7 text-white space-y-5">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] font-extrabold leading-[1.06] tracking-tight drop-shadow-sm">
+                Explore Bokaro <br />
+                Parks Queue-Free
+              </h1>
+              <p className="max-w-lg text-base sm:text-lg leading-relaxed text-emerald-50/90">
+                Book ₹20 park &amp; ₹30 zoo QR passes with instant ride add-ons — powered by{' '}
+                <strong className="text-[#B4F85A]">OLake</strong> syncing Kafka &amp; S3 into Apache Iceberg.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  onClick={scrollToFeatured}
+                  className="btn-lime-pill px-7 py-3.5 text-sm shadow-lg cursor-pointer"
+                >
+                  Explore Parks &amp; Zoo
+                </button>
+                <button
+                  onClick={() => onNavigate('pipeline')}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-colors cursor-pointer"
+                >
+                  <Database className="h-4 w-4 text-[#A8F542]" />
+                  <span>OLake Studio</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        <h1 className="font-display text-4xl font-bold uppercase leading-[1.0] tracking-[-0.03em] text-white sm:text-6xl lg:text-[74px]">
-          PARKS &amp; ZOO PASSES
-        </h1>
+      {/* 2. EXPERIENCE BENTO GRID — inspired by Reference Image 2 */}
+      <section className="bg-white py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-10">
+          <div className="text-center space-y-2.5 max-w-2xl mx-auto">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-[#0D2114]">
+              Everything You Need For A Queue-Less Day Out
+            </h2>
+            <p className="text-sm sm:text-base font-semibold text-[#5E9E12]">
+              Skip crowded counters. Let timed slots, QR gates, and Bokaro’s greenery do the rest.
+            </p>
+          </div>
 
-        <p className="mt-5 max-w-2xl font-mono text-xs sm:text-[13px] leading-relaxed text-[#9A9A9A]">
-          Skip crowded ticket counters across Bokaro Steel City. Book timed ₹20 park and ₹30 zoo
-          QR passes, add Bull Ride, Boat Riding, or Rope Ascending, and watch live congestion
-          balance through OLake.
-        </p>
+          <div className="grid gap-5 md:grid-cols-12">
+            {/* Tall Left Feature */}
+            <button
+              onClick={() => onBookZone('jn-zoo')}
+              className="group relative md:col-span-7 min-h-[340px] sm:min-h-[420px] overflow-hidden rounded-3xl text-left shadow-md cursor-pointer"
+            >
+              <img
+                src="/images/jn-zoo.jpg"
+                alt="Jawaharlal Nehru Biological Park"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#081C10]/90 via-[#081C10]/25 to-transparent" />
+              <div className="absolute bottom-0 left-0 p-7 text-white max-w-md">
+                <span className="inline-block rounded-full bg-[#86DC1A] px-3 py-1 text-[11px] font-bold text-[#0D2615] mb-3">
+                  ₹30 Zoo Entry
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+                  Morning Walks at Bokaro Biological Park
+                </h3>
+                <p className="mt-2 text-sm text-emerald-50/85">
+                  No long Sector 4 ticket queue. Scan your QR pass and step straight into Jharkhand’s largest zoo.
+                </p>
+              </div>
+            </button>
 
-        {/* ICONIC HORIZONTAL ROW LIST (matching screenshot) */}
-        <div className="mt-12 border-t border-[#272727]">
-          {zones.map((zone) => {
-            const bestGateObj = gates.find(
-              (g) => g.gate_id === (zone.bestGate ?? zone.recommendedGate)
-            );
-            const rideNames = zone.rides.map((r) => r.name).join(' · ');
-            return (
+            {/* Right Stacked Cards */}
+            <div className="md:col-span-5 flex flex-col gap-5">
               <button
-                key={zone.id}
-                onClick={() => onBookZone(zone.id)}
-                className="group w-full border-b border-[#272727] py-7 sm:py-8 px-1 text-left transition-colors hover:bg-[#141414] cursor-pointer"
+                onClick={() => onBookZone('city-park')}
+                className="group relative flex-1 min-h-[200px] overflow-hidden rounded-3xl text-left shadow-md cursor-pointer"
               >
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center">
-                  {/* Left Bold Name */}
-                  <div className="md:col-span-5 flex flex-col gap-1">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-[10px] uppercase tracking-widest px-1.5 py-0.5 border border-[#333] text-[#C6F61E]">
-                        {zone.category}
-                      </span>
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#777]">
-                        {zone.sector}
-                      </span>
-                    </div>
-                    <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-white transition-colors group-hover:text-[#C6F61E]">
-                      {zone.name}
-                    </h2>
-                  </div>
-
-                  {/* Center Monospace Tagline + Price + Rides */}
-                  <div className="md:col-span-6 space-y-1.5">
-                    <p className="font-mono text-xs sm:text-[13px] text-[#B8B8B8]">
-                      {zone.tagline}
-                    </p>
-                    <p className="font-mono text-[11px] text-[#6F6F6F] tracking-wide">
-                      <span className="text-white font-semibold">₹{zone.basePriceAdult}</span> adult ·{' '}
-                      <span className="text-white font-semibold">₹{zone.basePriceChild}</span> child ·{' '}
-                      <span>Rides: {rideNames}</span>
-                    </p>
-                  </div>
-
-                  {/* Right Arrow */}
-                  <div className="md:col-span-1 flex items-center md:justify-end justify-between">
-                    <span className="md:hidden font-mono text-[10px] uppercase tracking-widest text-[#888]">
-                      {bestGateObj?.shortName ?? 'QR Gate'} · {bestGateObj?.est_wait_minutes ?? 3}m wait
-                    </span>
-                    <ArrowUpRight className="h-5 w-5 text-[#9A9A9A] transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#C6F61E]" />
-                  </div>
+                <img
+                  src="/images/ride-boating.jpg"
+                  alt="Boat riding at City Park Bokaro"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081C10]/85 via-[#081C10]/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-6 text-white">
+                  <h3 className="font-display text-xl font-extrabold">Lake Boating &amp; Bull Ride</h3>
+                  <p className="mt-1 text-xs text-emerald-50/85">Bundle rides right inside your QR pass.</p>
                 </div>
               </button>
-            );
-          })}
-        </div>
 
-        {/* Action Strip */}
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <button
-            onClick={() => onNavigate('book')}
-            className="btn-lime inline-flex items-center gap-2 px-6 py-3.5 text-xs cursor-pointer"
-          >
-            <span>BOOK PASS &amp; RIDES</span>
-            <ArrowUpRight className="h-4 w-4 stroke-[2.5]" />
-          </button>
-          <button
-            onClick={() => onNavigate('scanner')}
-            className="inline-flex items-center gap-2 border border-[#303030] bg-transparent px-5 py-3.5 font-mono text-xs uppercase tracking-widest text-white hover:border-[#C6F61E] hover:text-[#C6F61E] transition-colors cursor-pointer"
-          >
-            <QrCode className="h-4 w-4" />
-            <span>TEST QR GATE</span>
-          </button>
-          <button
-            onClick={() => onNavigate('pipeline')}
-            className="inline-flex items-center gap-2 px-3 py-3.5 font-mono text-xs uppercase tracking-widest text-[#9A9A9A] hover:text-white transition-colors cursor-pointer"
-          >
-            <Database className="h-4 w-4 text-[#C6F61E]" />
-            <span>OLAKE PIPELINE STUDIO</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </section>
-
-      {/* KPI Strip — stark brutalist grid */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 border-t border-l border-[#262626]">
-        {[
-          {
-            label: 'AVG QR WAIT',
-            value: `${kpis?.avgWaitMin ?? 5.5}m`,
-            sub: `vs ${kpis?.avgWalkinWaitMin ?? 22}m ticket counter`,
-          },
-          {
-            label: 'CONGESTION RELIEF',
-            value: `-${kpis?.congestionReliefPct ?? 75}%`,
-            sub: 'Across 4 Bokaro gates',
-          },
-          {
-            label: 'TODAY BOOKED',
-            value: String(kpis?.totalVisitorsBooked ?? 0),
-            sub: `${kpis?.totalCheckedIn ?? 0} already scanned in`,
-          },
-          {
-            label: 'REVENUE (INR)',
-            value: `₹${(kpis?.totalRevenue ?? 0).toLocaleString('en-IN')}`,
-            sub: `Includes ₹${(kpis?.ridesRevenue ?? 0).toLocaleString('en-IN')} rides`,
-          },
-        ].map((stat) => (
-          <div
-            key={stat.label}
-            className="border-r border-b border-[#262626] bg-[#111111] p-6 sm:p-8"
-          >
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7D7D7D]">
-              {stat.label}
-            </p>
-            <p className="mt-3 font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              {stat.value}
-            </p>
-            <p className="mt-1.5 font-mono text-[11px] text-[#787878]">{stat.sub}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* Live Gate Load */}
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#262626] pb-4">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#9A9A9A]">
-              <span className="h-1.5 w-1.5 bg-[#C6F61E] animate-pulse-soft" />
-              <span>LIVE GATE TELEMETRY</span>
+              <button
+                onClick={() => onBookZone('sec11-park')}
+                className="group relative flex-1 min-h-[200px] overflow-hidden rounded-3xl text-left shadow-md cursor-pointer"
+              >
+                <img
+                  src="/images/ride-adventure.jpg"
+                  alt="Nature walks and rope ascending"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081C10]/85 via-[#081C10]/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-6 text-white">
+                  <h3 className="font-display text-xl font-extrabold">Rope Ascending &amp; Forest Trails</h3>
+                  <p className="mt-1 text-xs text-emerald-50/85">Timed slots prevent crowded ride decks.</p>
+                </div>
+              </button>
             </div>
-            <h2 className="mt-2 font-display text-3xl font-bold uppercase tracking-tight text-white">
-              Real-Time Queue Balance
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigate('operations')}
-            className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-widest text-[#C6F61E] hover:underline cursor-pointer"
-          >
-            OPEN OPERATIONS <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
 
-        <div className="grid gap-px bg-[#262626] md:grid-cols-2 lg:grid-cols-4">
-          {gates.map((gate) => {
-            const isBest = bestGate?.gate_id === gate.gate_id;
-            const barClass =
-              gate.status === 'CONGESTED'
-                ? 'bg-rose-500'
-                : gate.status === 'BUSY'
-                  ? 'bg-amber-400'
-                  : 'bg-[#C6F61E]';
-            return (
-              <div key={gate.gate_id} className="bg-[#111111] p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold uppercase text-white">
-                    {gate.shortName}
-                  </span>
-                  {isBest ? (
-                    <span className="bg-[#C6F61E] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#0E0E0E]">
-                      FASTEST
-                    </span>
-                  ) : (
-                    <span className="font-mono text-[10px] uppercase text-[#777]">{gate.status}</span>
-                  )}
-                </div>
-
-                <div className="flex items-baseline justify-between font-mono">
-                  <span className="text-3xl font-bold text-white">{gate.est_wait_minutes}m</span>
-                  <span className="text-xs text-[#888]">{gate.queue_length} queued · {gate.load_pct}%</span>
-                </div>
-
-                <div className="h-1 w-full bg-[#242424]">
-                  <div className={`h-full transition-all duration-500 ${barClass}`} style={{ width: `${gate.load_pct}%` }} />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* OLake Architecture Strip */}
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#262626] pb-4">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#9A9A9A]">
-              <span className="h-1.5 w-1.5 bg-[#C6F61E]" />
-              <span>ARCHITECTURE</span>
-            </div>
-            <h2 className="mt-2 font-display text-3xl font-bold uppercase tracking-tight text-white">
-              Powered by OLake Lakehouse
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigate('pipeline')}
-            className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-widest text-[#C6F61E] hover:underline cursor-pointer"
-          >
-            RUN LIVE SYNC <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        <div className="grid gap-px bg-[#262626] sm:grid-cols-2 lg:grid-cols-5">
-          {[
-            { num: '01', title: 'Bookings & Rides', desc: '₹20/₹30 QR passes + bull, boat & rope add-ons.', icon: QrCode },
-            { num: '02', title: 'Apache Kafka', desc: 'Live strict_cdc topics for bookings, scans & waits.', icon: Zap },
-            { num: '03', title: 'S3 / MinIO', desc: 'Bokaro historical footfall & holiday Parquet archives.', icon: Cloud },
-            { num: '04', title: 'OLake Go Engine', desc: 'Deduplicates with booking_id & partitions by day.', icon: Layers },
-            { num: '05', title: 'Iceberg / Parquet', desc: 'ACID snapshots & columnar exports for DuckDB SQL.', icon: ShieldCheck },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.num} className="bg-[#111111] p-5 flex flex-col justify-between gap-5">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-[#C6F61E]">{item.num}</span>
-                  <Icon className="h-4 w-4 text-[#7D7D7D]" />
-                </div>
+            {/* Bottom Wide Panoramic Banner */}
+            <button
+              onClick={() => onBookZone('garga-dam')}
+              className="group relative md:col-span-12 min-h-[160px] sm:min-h-[190px] overflow-hidden rounded-3xl text-left shadow-md cursor-pointer"
+            >
+              <img
+                src="/images/garga-dam.jpg"
+                alt="Sunset at Garga Dam Bokaro"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#081C10]/90 via-[#081C10]/45 to-transparent" />
+              <div className="absolute inset-0 flex items-center justify-between px-7 sm:px-10 text-white">
                 <div>
-                  <h3 className="font-display text-base font-bold uppercase text-white">{item.title}</h3>
-                  <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-[#888]">{item.desc}</p>
+                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold">Moments worth remembering</h3>
+                  <p className="mt-1 text-sm text-emerald-50/85">
+                    Golden sunsets at Garga Dam — spend time with family, not in ticket lines.
+                  </p>
                 </div>
+                <span className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-bold backdrop-blur-md group-hover:bg-[#86DC1A] group-hover:text-[#0D2615] transition-colors">
+                  Book ₹20 Pass <ArrowRight className="h-3.5 w-3.5" />
+                </span>
               </div>
-            );
-          })}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. FEATURED PARKS & ZOO — inspired by Reference Image 3 (deep forest band + white cards) */}
+      <section id="featured-parks" className="bg-[#0F2B1A] py-16 sm:py-24 text-white">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-8">
+          <div className="space-y-2">
+            <p className="text-sm font-bold text-[#86DC1A]">Featured Passes</p>
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Parks &amp; zoo open today in Bokaro
+            </h2>
+          </div>
+
+          {/* Filter Pills */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {FILTERS.map((f) => {
+              const active = activeFilter === f;
+              return (
+                <button
+                  key={f}
+                  onClick={() => setActiveFilter(f)}
+                  className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#86DC1A] text-[#0D2615] shadow-md'
+                      : 'bg-white/90 text-[#102618] hover:bg-white'
+                  }`}
+                >
+                  {f}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* White Cards Grid */}
+          <div className="grid gap-6 md:grid-cols-2">
+            {filteredZones.map((zone) => {
+              const media = ZONE_MEDIA[zone.id];
+              const bestGateObj = gates.find((g) => g.gate_id === (zone.bestGate ?? zone.recommendedGate));
+              const isFav = Boolean(favorites[zone.id]);
+
+              return (
+                <div
+                  key={zone.id}
+                  className="overflow-hidden rounded-3xl bg-white p-3 text-[#102618] shadow-xl transition-transform hover:-translate-y-1"
+                >
+                  <div className="relative h-60 w-full overflow-hidden rounded-2xl">
+                    <img
+                      src={media.img}
+                      alt={zone.name}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20" />
+
+                    <span className="absolute top-3.5 left-3.5 rounded-full bg-[#DCF7A8] px-3 py-1 text-xs font-bold text-[#143D1D]">
+                      {media.badge}
+                    </span>
+
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setFavorites((prev) => ({ ...prev, [zone.id]: !prev[zone.id] }));
+                      }}
+                      className="absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 backdrop-blur text-[#14532D] hover:bg-white cursor-pointer"
+                      aria-label="Save favorite"
+                    >
+                      <Heart className={`h-4 w-4 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
+                    </button>
+
+                    <div className="absolute bottom-3.5 left-3.5 flex items-center gap-2 text-xs font-semibold text-white">
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {media.rating}
+                      </span>
+                      <span className="text-white/80">({media.reviews} Reviews)</span>
+                      <span className="rounded-full bg-[#86DC1A]/90 px-2 py-0.5 text-[10px] font-bold text-[#0D2615]">
+                        {bestGateObj?.est_wait_minutes ?? 3}m wait
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-4 space-y-3">
+                    <div>
+                      <h3 className="font-display text-xl font-extrabold text-[#0D2114]">{zone.name}</h3>
+                      <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#52695B]">
+                        <MapPin className="h-3.5 w-3.5 text-[#14532D]" /> {zone.sector}, Bokaro Steel City
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {zone.rides.map((r) => (
+                        <span
+                          key={r.id}
+                          className="rounded-full bg-[#F1F6F1] px-2.5 py-1 text-[11px] font-semibold text-[#23432F]"
+                        >
+                          {r.name} · ₹{r.pricePerGuest}
+                        </span>
+                      ))}
+                      <span className="rounded-full bg-[#E9F9D2] px-2.5 py-1 text-[11px] font-semibold text-[#2E5E12]">
+                        QR Express Gate
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-[#E6EEE7]">
+                      <div>
+                        <span className="font-display text-2xl font-extrabold text-[#0D2114]">
+                          ₹{zone.basePriceAdult}
+                        </span>
+                        <span className="text-xs font-medium text-[#5A7061]"> / Entry</span>
+                      </div>
+
+                      <button
+                        onClick={() => onBookZone(zone.id)}
+                        className="btn-lime-pill px-5 py-2.5 text-sm cursor-pointer"
+                      >
+                        Book Pass
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. DESTINATIONS SHOWCASE — inspired by Reference Image 4 (soft mint background) */}
+      <section className="bg-[#F2F9EB] py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-10">
+          <div className="text-center space-y-2 max-w-2xl mx-auto">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0D2114]">
+              Where do you want to explore?
+            </h2>
+            <p className="text-sm sm:text-base text-[#365441]">
+              Handpicked Bokaro destinations for wildlife mornings, island boating, and sunset dam picnics.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {zones.slice(0, 3).map((zone) => {
+              const media = ZONE_MEDIA[zone.id];
+              return (
+                <button
+                  key={zone.id}
+                  onClick={() => onBookZone(zone.id)}
+                  className="group relative h-[360px] overflow-hidden rounded-3xl text-left shadow-lg cursor-pointer"
+                >
+                  <img
+                    src={media.img}
+                    alt={zone.name}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                  <div className="absolute bottom-0 left-0 p-6 text-white space-y-2">
+                    <span className="inline-block rounded-full bg-[#86DC1A] px-3 py-1 text-xs font-bold text-[#0D2615]">
+                      {zone.bookedToday ?? 0}+ booked today
+                    </span>
+                    <h3 className="font-display text-2xl font-extrabold flex items-center gap-1.5">
+                      <MapPin className="h-5 w-5 text-[#A8F542]" /> {zone.id === 'jn-zoo' ? 'Bokaro Zoo' : zone.name}
+                    </h3>
+                    <p className="text-xs font-medium text-white/85 flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5" /> {media.distance}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="text-center">
+            <button
+              onClick={() => onNavigate('book')}
+              className="inline-flex items-center gap-2 text-base font-bold text-[#14532D] hover:text-[#0B321A] transition-colors cursor-pointer"
+            >
+              <span>Book Any Park &amp; Ride Pass</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#14532D]">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. OLAKE ARCHITECTURE BAND */}
+      <section className="bg-[#0F2B1A] py-16 text-white">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#86DC1A]">
+                Real-Time Data Engineering
+              </p>
+              <h2 className="mt-1 font-display text-3xl font-extrabold">
+                Powered by OLake Lakehouse
+              </h2>
+            </div>
+            <button
+              onClick={() => onNavigate('pipeline')}
+              className="btn-lime-pill inline-flex items-center gap-2 px-5 py-2.5 text-sm cursor-pointer"
+            >
+              <span>Open Pipeline Studio</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              { title: 'QR Passes & Rides', desc: '₹20/₹30 Bokaro bookings & instant QR scans.', icon: QrCode },
+              { title: 'Apache Kafka', desc: 'Live strict_cdc streams for bookings & queues.', icon: Zap },
+              { title: 'S3 / MinIO', desc: 'Historical footfall Parquet batch archives.', icon: Cloud },
+              { title: 'OLake Go Engine', desc: 'Deduplicates with booking_id & normalizes JSON.', icon: Layers },
+              { title: 'Iceberg & Parquet', desc: 'ACID snapshots & real .parquet exports.', icon: ShieldCheck },
+            ].map((node) => {
+              const Icon = node.icon;
+              return (
+                <div
+                  key={node.title}
+                  className="rounded-2xl border border-white/15 bg-white/5 p-5 space-y-3 backdrop-blur-sm"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#86DC1A] text-[#0D2615]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-display text-base font-bold">{node.title}</h3>
+                  <p className="text-xs leading-relaxed text-emerald-100/75">{node.desc}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
     </div>

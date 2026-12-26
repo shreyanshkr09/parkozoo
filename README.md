@@ -1,114 +1,249 @@
-# GateFlow — Queue-Less Zoo & Park Entry powered by OLake
+# GateFlow Bokaro 🌿
 
-> Eliminate ticket-counter congestion at zoos, wildlife parks, and botanical reserves using **smart timed entry passes**, **sub-second QR turnstiles**, and a real-time **OLake (Kafka + S3 → Apache Iceberg & Parquet)** lakehouse pipeline.
+> *Skip the ticket line. Ride smarter. Experience Bokaro's parks & zoo seamlessly.*
 
-Built as an open-source showcase project for **Social Winter of Code (SWoC)**.
+A full-stack, queue-less park & zoo ticketing platform for **Bokaro Steel City, Jharkhand** — powered by an **OLake (Apache Kafka + S3 → Apache Iceberg & Parquet)** data lakehouse pipeline to monitor, predict, and relieve weekend entry congestion in real time.
+
+Built as an open-source portfolio & **Social Winter of Code (SWoC)** project.
+
+![GateFlow Bokaro Hero](./public/images/hero-bokaro.jpg)
 
 ---
 
-## Architecture
+## 📌 The Problem
 
+On weekends, holidays, and winter picnic seasons, families visiting Bokaro's flagship destinations—like **Jawaharlal Nehru Biological Park (Bokaro Zoo)**, **City Park**, and **Garga Dam**—often face severe ticket-counter congestion, unpredictable waiting lines, and separate queues for entry passes and ride tickets.
+
+| Key Challenges | Description |
+|---|---|
+| ⏳ **Long Ticket Lines** | 20–35+ minute physical waits at cash counters during peak morning hours (10 AM – 12 PM). |
+| 👨‍👩‍👧 **Gate Overcrowding** | Main entrances (e.g., Sector 4 Zoo Gate) overload while alternate gates stay underutilized. |
+| 🎢 **Separate Ride Queues** | Visitors wait again to buy tickets for **Boat Riding**, **Bull Ride**, **Rope Ascending**, and **Toy Train**. |
+| 🙈 **Zero Crowd Visibility** | Families have no live view of current wait times before leaving home. |
+| 📊 **No Lakehouse Analytics** | Raw booking & gate logs aren't unified with historical footfall archives for peak-hour planning. |
+
+---
+
+## 💡 Our Solution
+
+**GateFlow Bokaro** replaces crowded paper-ticket counters with **smart timed-entry slots**, **unified entry + ride QR passes**, and **live congestion routing**—all backed by an **OLake** ingestion pipeline syncing real-time **Kafka** events and **S3/MinIO** historical batches into **Apache Iceberg & Parquet**.
+
+### ✨ Key Features
+
+| Target User | Features Provided |
+|---|---|
+| 🎟️ **Visitors** | Browse Bokaro parks & zoo with real photography, check live slot congestion (`LOW` / `MODERATE` / `HIGH`), reserve **₹20 park / ₹30 zoo** passes, bundle rides (**Boat Riding, Bull Ride, Rope Ascending, Mowgli Express**), and get an instant downloadable/printable **QR pass**. |
+| 🛡️ **Gate Staff** | Sub-second **QR Turnstile Scanner** with instant `GRANTED` / `DUPLICATE` / `INVALID` validation, audio chime feedback, latency tracking, and dynamic queue reduction. |
+| 📊 **Park Operations** | Live command center featuring wait-time & gate-load charts, **Rush-Hour Wave** & **Smart Rebalance** simulators, automatic gate-routing alerts, and an embedded **Lakehouse SQL Explorer**. |
+| 🛠️ **Data Engineers (OLake Studio)** | Interactive **Kafka + S3 → OLake → Iceberg/Parquet** workbench with writer switching (`ICEBERG` / `PARQUET`), live sync logs, S3 batch staging, **Iceberg time-travel snapshots**, real **binary `.parquet` downloads**, and production JSON configs. |
+
+### 🤖 Smart & Automation Features
+- Automatic **fastest-gate recommendation** per park zone based on live telemetry
+- Off-peak timed-slot discounts (`-5%` to `-15%`) to naturally flatten morning spikes
+- Deduplicated **`strict_cdc`** Kafka ingestion using `booking_id` upsert keys
+- Real-time **binary Apache Parquet** & **Iceberg v2 metadata** generation on disk
+
+---
+
+## 🎟️ Bokaro Pricing & Rides
+
+| Location | Sector | Adult Entry | Child / Senior | Optional Rides (per guest) |
+|---|---|---|---|---|
+| **Jawaharlal Nehru Biological Park (Zoo)** | Sector 4 | **₹30** | ₹15 / ₹15 | Boat Riding (₹50) · Bull Ride (₹40) · Mowgli Express (₹20) |
+| **City Park** | Sector 3 | **₹20** | ₹10 / ₹10 | Boat Riding (₹50) · Bull Ride (₹40) · Rope Ascending (₹60) |
+| **Garga Dam Eco Park** | NH-23 Outskirts | **₹20** | ₹10 / ₹10 | Boat Riding (₹50) · Rope Ascending (₹60) |
+| **Sector 11 Adventure Garden** | Sector 11 | **₹20** | ₹10 / ₹10 | Bull Ride (₹40) · Rope Ascending (₹60) · Boat Riding (₹50) |
+
+---
+
+## 🧠 What Makes GateFlow Different?
+
+| Existing Counter System | GateFlow Bokaro 🌿 |
+|---|---|
+| Manual paper ticket lines | Timed QR slots with sub-second turnstile entry |
+| Separate counters for rides & entry | Single unified QR pass for entry + optional rides |
+| Blind arrivals with no wait visibility | Live gate load percentages & congestion badges |
+| Reactive crowd handling | Proactive smart gate rebalancing recommendations |
+| Siloed daily logs | Open **OLake → Apache Iceberg & Parquet** lakehouse |
+
+---
+
+## 🏗️ System Architecture
+
+### 1. High-Level Lakehouse Flow
 ```mermaid
-flowchart LR
-  A["Visitor Web App<br/>Timed Booking & QR Pass"] --> B["Apache Kafka<br/>strict_cdc Topics"]
-  C["Express Gate Scanner<br/>Sub-second Verification"] --> B
-  D["S3 / MinIO Raw Bucket<br/>Historical Footfall Parquet"] --> E["OLake Go Engine<br/>Normalize & Dedup Upsert"]
-  B --> E
-  E --> F["Apache Iceberg & Parquet<br/>ACID Snapshots + Time Travel"]
-  F --> G["Operations Dashboard<br/>Live Charts & SQL Explorer"]
+flowchart TD
+    V["Visitor Web App<br/>Timed Booking + Ride Add-ons"] -->|Publishes booking event| K[("Apache Kafka<br/>strict_cdc Topics")]
+    G["Express QR Gate Scanner<br/>Sub-second Verification"] -->|Publishes scan & wait ping| K
+    S[("S3 / MinIO Raw Bucket<br/>Historical Footfall Parquet")] -->|Batch range read| O["OLake Go Engine<br/>Normalize & Dedup Upsert"]
+    K -->|Offset-based delta sync| O
+    O --> I[("Apache Iceberg & Parquet<br/>ACID Snapshots + Time Travel")]
+    I --> D["Operations Dashboard<br/>Live Charts & SQL Explorer"]
 ```
 
-### Key Features
-- **Smart Timed-Entry Booking (`Book Pass`)** — Congestion-aware hourly slots (`LOW` / `MODERATE` / `HIGH`), automatic fastest-gate routing, off-peak discounts, and instant scannable **QR code passes** (with PNG download & print support).
-- **Staff Turnstile Console (`Gate Scanner`)** — Validate passes in `<1s`, detect duplicate/invalid tickets, emit real-time check-in upserts to Kafka, and dynamically reduce gate wait times.
-- **Live Operations Command Center (`Operations`)** — Interactive Recharts wait-time & gate-load analytics, rush-hour wave simulator, smart gate rebalancing recommendations, and an embedded **Lakehouse SQL Explorer**.
-- **OLake Pipeline Studio (`OLake Pipeline`)** — Full interactive workbench:
-  - Toggle destination writers between **`ICEBERG`** and **`PARQUET`**
-  - Trigger syncs with real step-by-step execution logs (`CHECK → DISCOVER → READ → NORMALIZE → COMMIT`)
-  - Stage new batch files in the **S3/MinIO** source bucket
-  - Inspect **Apache Iceberg snapshots** with metadata paths & Parquet partition files
-  - **Download real binary `.parquet` files**, `.csv`, and `.json` exports generated via `hyparquet-writer`
-  - Browse & copy exact production **OLake Go JSON configs** and DuckDB SQL verification queries
-- **SWoC Contributor Hub (`SWoC Hub`)** — Copy-ready GitHub issue proposal, push commands, and starter issues.
+### 2. Component Architecture
+```mermaid
+graph LR
+    subgraph Frontend ["Client Experience (React 19 + Tailwind v4)"]
+        OV["Overview & Destinations"]
+        BK["Smart Booking + QR Pass"]
+        SC["Staff Gate Scanner"]
+        OP["Operations & SQL Explorer"]
+        PL["OLake Pipeline Studio"]
+    end
+
+    subgraph Backend ["API & Local Lakehouse Engine"]
+        API["Node.js / Express REST API"]
+        PQ["hyparquet-writer (.parquet & Iceberg v2)"]
+        ST["Persistent Store + Kafka/S3 Buffer"]
+    end
+
+    subgraph Docker ["Production Lakehouse Stack (docker-compose.yml)"]
+        KF["Kafka (KRaft)"]
+        MN["MinIO (S3)"]
+        OL["OLake Go (source-kafka / source-s3)"]
+        IC["Iceberg REST Catalog + DuckDB"]
+    end
+
+    OV & BK & SC & OP & PL -->|HTTP/REST| API
+    API --> ST
+    API --> PQ
+    KF & MN --> OL --> IC
+```
 
 ---
 
-## Quick Start (Zero-Docker Local Mode)
+## 🔄 User Flows
 
-Requires **Node.js 18+**. Everything runs locally right out of the box, including real binary `.parquet` and Iceberg v2 metadata generation under `warehouse/`.
+### 🎟️ Visitor Flow
+```
+Visitor Opens GateFlow Bokaro
+    ↓
+Explores parks, zoo & live wait times (with search & ride filters)
+    ↓
+Selects location, optional rides (Boat / Bull / Rope / Toy Train) & LOW-load slot
+    ↓
+Generates scannable QR Pass (PNG download / Print)
+    ↓
+Event published to Kafka (ticket_bookings)
+    ↓
+Walks straight through assigned Express QR Gate
+```
+
+### 🛡️ Gate Staff Flow
+```
+Visitor Shows QR Pass at Gate
+    ↓
+Staff scans code on Turnstile Console
+    ↓
+Instant validation: GRANTED (<1s) / DUPLICATE / INVALID
+    ↓
+Emits gate_entry_scans & booking upsert event to Kafka
+    ↓
+Gate queue length & estimated wait time drop live
+```
+
+### 🗄️ OLake Data Engineering Flow
+```
+Kafka Live Events (bookings, scans, telemetry) + S3 Historical Parquet Files
+    ↓
+Click "Run OLake Sync" (or run Docker OLake Go CLI)
+    ↓
+CHECK → DISCOVER → READ → NORMALIZE → DEDUP (booking_id)
+    ↓
+Writes binary Parquet partition files + Iceberg v2 metadata snapshot
+    ↓
+Powers Time-Travel inspection, .parquet downloads & DuckDB SQL queries
+```
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4 | Responsive UI, bento galleries & filterable park cards |
+| **Visuals & QR** | Recharts, Lucide React, `qrcode` | Live congestion charts & scannable QR code passes |
+| **Backend API** | Node.js, Express 5, TypeScript | REST API, smart slot routing & rush-hour simulator |
+| **Parquet Engine** | `hyparquet-writer` | Real binary `.parquet` & Iceberg v2 metadata output |
+| **Streaming & Storage** | Apache Kafka (KRaft), MinIO (S3) | Live CDC event streams & raw historical batch files |
+| **Ingestion & Lakehouse** | OLake Go, Apache Iceberg REST, DuckDB | High-throughput open lakehouse ingestion & SQL analytics |
+
+---
+
+## 📸 Visual Preview
+
+| Jawaharlal Nehru Biological Park | City Park (Sector 3) |
+|---|---|
+| ![J.N. Biological Park](./public/images/jn-zoo.jpg) | ![City Park](./public/images/city-park.jpg) |
+
+| Garga Dam Eco Park | Lake Boating Experience |
+|---|---|
+| ![Garga Dam](./public/images/garga-dam.jpg) | ![Lake Boating](./public/images/ride-boating.jpg) |
+
+---
+
+## 🚀 Getting Started
+
+### Option 1: Instant Local Mode (Zero Docker Required)
+
+**Prerequisites:** Node.js 18+, npm, Git.
 
 ```bash
+# Clone the repository
+git clone https://github.com/<YOUR_USERNAME>/gateflow-olake.git
+cd gateflow-olake
+
+# Install dependencies
 npm install
+
+# Run dev servers (Frontend :5173 + API :4000)
 npm run dev
 ```
 
-Open **http://localhost:5173** (API runs on **http://localhost:4000**).
-
-### Production Build
+Or build & serve production bundle on a single port:
 ```bash
 npm run build
 npm start
+# Open http://localhost:4000
 ```
 
----
-
-## Full Production Lakehouse Stack (Docker + OLake Go)
-
-To spin up real **Apache Kafka (KRaft)**, **MinIO (S3)**, **Apache Iceberg REST Catalog**, and **OLake Go** runners:
+### Option 2: Full Docker + OLake Go Lakehouse Stack
 
 ```bash
+# Start Kafka (KRaft), MinIO (S3), and Apache Iceberg REST Catalog
 docker compose up -d
-```
 
-Then execute an OLake sync from Kafka & S3 into Iceberg (or Parquet):
-
-```powershell
-# PowerShell
+# Run real OLake Go sync (PowerShell)
 .\olake\scripts\run_olake_sync.ps1 -Writer iceberg -Source all
-.\olake\scripts\run_olake_sync.ps1 -Writer parquet -Source all
-```
 
-```bash
-# Bash
-chmod +x olake/scripts/run_olake_sync.sh
-./olake/scripts/run_olake_sync.sh iceberg all
-```
-
-Verify synced Iceberg tables with DuckDB:
-```bash
+# Verify tables with DuckDB
 duckdb -c ".read olake/verify_iceberg.sql"
 ```
 
 ---
 
-## Project Structure
+## 🔮 Future Scope
 
-```
-├── src/                        # React 19 + TypeScript + Tailwind v4 frontend
-│   └── components/             # Overview, BookPass, GateScanner, Operations, Pipeline, Contribute
-├── server/                     # Express REST API + persistent store + Parquet/Iceberg writer
-├── olake/                      # Real OLake Go configs (Kafka, S3, Iceberg REST, Parquet S3)
-│   ├── kafka/                  # source.json & selected_streams.json (strict_cdc + dedup keys)
-│   ├── s3/                     # source.json & selected_streams.json
-│   ├── destinations/           # iceberg-rest.json & parquet-s3.json
-│   ├── scripts/                # PowerShell & Bash sync runner scripts
-│   └── verify_iceberg.sql      # DuckDB inspection queries
-├── docker-compose.yml          # Kafka + MinIO + Iceberg REST + OLake Go runners
-├── .github/ISSUE_TEMPLATE/     # Ready-made SWoC issue templates
-└── CONTRIBUTING.md             # Contributor workflow guide
-```
+- 📷 **Live Camera QR Scanning** (`html5-qrcode`) for mobile turnstile staff
+- 💳 **UPI / Razorpay Demo Checkout** for ₹20 / ₹30 passes & ride bundles
+- 🤖 **ML-based Peak Footfall Forecasting** trained on S3 `historical_footfall` Parquet files
+- 🗣️ **Hindi & English Toggle** for wider accessibility across Bokaro & Jharkhand
+- ⚡ **Live `kafkajs` Producer Mode** connecting directly to Docker Kafka when `KAFKA_BROKERS` is set
+- 🧹 **OLake Fusion Panel** tracking Iceberg compaction & small-file optimization metrics
 
 ---
 
-## Publishing to Your GitHub Account
+## 🤝 Contributing (SWoC)
 
-```bash
-git remote add origin https://github.com/<YOUR_USERNAME>/gateflow-olake.git
-git branch -M main
-git push -u origin main
-```
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and `.github/ISSUE_TEMPLATE/swoc-contribution.md` for contribution steps and good first issues.
 
 ---
+
+## 👨‍💻 Author
+
+**Shreyansh Kumar** — Creator & Contributor (Social Winter of Code)  
+*Inspired by real weekend queues in Bokaro Steel City, Jharkhand.*
 
 ## License
 MIT

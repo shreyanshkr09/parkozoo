@@ -55,18 +55,20 @@ export default function App() {
   const unsyncedCount =
     (metrics?.kpis.unsyncedEvents ?? 0) + (metrics?.kpis.unsyncedS3Files ?? 0);
 
+  const isHome = activeTab === 'overview';
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#0E0E0E] text-[#F4F4F2]">
+    <div className="min-h-screen flex flex-col bg-[#F6FAF2] text-[#102618]">
       <Navbar
         activeTab={activeTab}
         onSelect={handleSelectTab}
         unsyncedCount={unsyncedCount}
-        avgWaitMin={metrics?.kpis.avgWaitMin ?? 5.5}
+        avgWaitMin={metrics?.kpis.avgWaitMin ?? 4.8}
       />
 
-      <main className="flex-1 mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12">
+      <main className={isHome ? 'flex-1 w-full' : 'flex-1 mx-auto w-full max-w-7xl px-4 sm:px-8 pt-6'}>
         {error && (
-          <div className="mt-6 border border-rose-500/40 bg-rose-500/10 px-4 py-3 font-mono text-xs text-rose-300">
+          <div className="mx-auto max-w-7xl mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
             API connection error: {error}
           </div>
         )}
@@ -102,13 +104,13 @@ export default function App() {
         {activeTab === 'contribute' && <ContributePage />}
       </main>
 
-      <footer className="border-t border-[#242424] bg-[#0B0B0B] py-6 no-print">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#777]">
+      <footer className="bg-[#0A2013] py-8 text-emerald-100/75 no-print">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
           <span>
-            <strong className="text-white">GATEFLOW</strong> · BOKARO STEEL CITY, JHARKHAND · SWOC
+            <strong className="text-white">GateFlow Bokaro</strong> — Queue-less Parks &amp; Zoo · Built for Social Winter of Code (SWoC)
           </span>
-          <span>
-            OLAKE · KAFKA · S3/MINIO · <span className="text-[#C6F61E]">ICEBERG &amp; PARQUET</span>
+          <span className="font-mono text-[11px]">
+            OLake · Apache Kafka · S3/MinIO · <span className="text-[#86DC1A]">Iceberg &amp; Parquet</span>
           </span>
         </div>
       </footer>

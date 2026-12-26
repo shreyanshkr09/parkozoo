@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import {
-  ArrowUpRight,
+  ArrowRight,
   Calendar,
   Check,
   CheckCircle2,
@@ -23,6 +23,13 @@ interface BookPassPageProps {
   onBookingCreated: () => void;
   onNavigate: (tab: NavTab) => void;
 }
+
+const ZONE_THUMBS: Record<ParkZoneId, string> = {
+  'jn-zoo': '/images/jn-zoo.jpg',
+  'city-park': '/images/city-park.jpg',
+  'garga-dam': '/images/garga-dam.jpg',
+  'sec11-park': '/images/sec11-park.jpg',
+};
 
 export const BookPassPage: React.FC<BookPassPageProps> = ({
   zones,
@@ -72,7 +79,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
     QRCode.toDataURL(confirmed.qr_code, {
       width: 240,
       margin: 2,
-      color: { dark: '#0E0E0E', light: '#FFFFFF' },
+      color: { dark: '#0F2B1A', light: '#FFFFFF' },
     }).then(setQrDataUrl);
   }, [confirmed]);
 
@@ -146,96 +153,96 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
     const confirmedGate = gates.find((g) => g.id === confirmed.gate_id);
     return (
       <div className="mx-auto max-w-2xl py-8 pb-20 space-y-6">
-        <div className="border border-[#C6F61E]/40 bg-[#C6F61E]/10 p-4 flex items-start gap-3 no-print">
-          <CheckCircle2 className="h-5 w-5 text-[#C6F61E] shrink-0 mt-0.5" />
-          <div className="font-mono text-xs text-[#E8F8A6]">
-            <p className="font-bold uppercase tracking-wider">QR Pass Issued &amp; Streamed to Kafka</p>
-            <p className="mt-1 text-[#C5D488]">
-              Event published to <code className="text-white">ticket_bookings</code> offset #{confirmed._kafka_offset}. Ready for OLake sync.
+        <div className="rounded-2xl border border-[#BBE583] bg-[#EFFBE0] p-4 flex items-start gap-3 no-print">
+          <CheckCircle2 className="h-5 w-5 text-[#14532D] shrink-0 mt-0.5" />
+          <div className="text-sm text-[#143D1D]">
+            <p className="font-bold">QR Express Pass Issued &amp; Streamed to Kafka!</p>
+            <p className="text-xs mt-0.5">
+              Published to <code className="font-mono font-semibold">ticket_bookings</code> offset #{confirmed._kafka_offset}. Ready for OLake sync.
             </p>
           </div>
         </div>
 
-        <div className="surface-card print-pass">
-          <div className="border-b border-[#272727] bg-[#111111] p-6 flex items-center justify-between gap-4">
+        <div className="card-elevated print-pass rounded-3xl overflow-hidden">
+          <div className="bg-[#0F2B1A] text-white p-6 flex items-center justify-between gap-4">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C6F61E]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#86DC1A]">
                 GateFlow Bokaro · {confirmedZone?.sector}
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-1">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
                 {confirmedZone?.name ?? confirmed.park_zone}
               </h2>
             </div>
             <div className="text-right shrink-0">
-              <span className="inline-flex items-center gap-1 bg-[#C6F61E] px-2.5 py-1 font-mono text-[10px] font-bold text-[#0E0E0E]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#86DC1A] px-3 py-1 text-xs font-bold text-[#0D2615]">
                 <Zap className="h-3 w-3" /> {confirmed.fast_lane ? 'FAST LANE' : 'QR EXPRESS'}
               </span>
-              <p className="font-mono text-xs text-[#9A9A9A] mt-1.5">{confirmed.booking_id}</p>
+              <p className="font-mono text-xs text-emerald-200 mt-1.5">{confirmed.booking_id}</p>
             </div>
           </div>
 
           <div className="p-6 sm:p-8 grid sm:grid-cols-12 gap-6 items-center">
             <div className="sm:col-span-5 flex flex-col items-center">
               {qrDataUrl && (
-                <div className="bg-white p-3">
+                <div className="rounded-2xl border-2 border-[#DFEAE0] bg-white p-3 shadow-sm">
                   <img src={qrDataUrl} alt={`QR Pass ${confirmed.booking_id}`} className="h-44 w-44" />
                 </div>
               )}
-              <p className="mt-2 font-mono text-[10px] text-[#7D7D7D] break-all text-center">{confirmed.qr_code}</p>
+              <p className="mt-2 font-mono text-[10px] text-[#5A7061] break-all text-center">{confirmed.qr_code}</p>
             </div>
 
             <div className="sm:col-span-7 space-y-4">
-              <div className="grid grid-cols-2 gap-4 font-mono text-xs">
+              <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-[10px] uppercase text-[#777]">Visitor</p>
-                  <p className="font-bold text-white mt-0.5">{confirmed.visitor_name}</p>
+                  <p className="text-[11px] uppercase tracking-wider text-[#647B6B]">Visitor</p>
+                  <p className="font-bold text-[#0D2114] mt-0.5">{confirmed.visitor_name}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase text-[#777]">Guests</p>
-                  <p className="font-bold text-white mt-0.5">{confirmed.visitor_count}</p>
+                  <p className="text-[11px] uppercase tracking-wider text-[#647B6B]">Guests</p>
+                  <p className="font-bold text-[#0D2114] mt-0.5">{confirmed.visitor_count}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase text-[#777]">Date &amp; Slot</p>
-                  <p className="font-bold text-white mt-0.5">{confirmed.booking_date} · {confirmed.entry_slot}</p>
+                  <p className="text-[11px] uppercase tracking-wider text-[#647B6B]">Date &amp; Slot</p>
+                  <p className="font-mono text-xs font-bold text-[#0D2114] mt-0.5">{confirmed.booking_date} · {confirmed.entry_slot}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase text-[#777]">Assigned Gate</p>
-                  <p className="font-bold text-[#C6F61E] mt-0.5">{confirmedGate?.shortName ?? confirmed.gate_id}</p>
+                  <p className="text-[11px] uppercase tracking-wider text-[#647B6B]">Assigned Gate</p>
+                  <p className="font-bold text-[#14532D] mt-0.5">{confirmedGate?.shortName ?? confirmed.gate_id}</p>
                 </div>
               </div>
 
               {confirmed.selected_rides?.length > 0 && (
-                <div className="border border-[#2C2C2C] bg-[#0E0E0E] p-3">
-                  <p className="font-mono text-[10px] uppercase text-[#888]">Included Rides</p>
-                  <p className="mt-1 font-mono text-xs font-bold text-[#C6F61E] uppercase">
-                    {confirmed.selected_rides.join(' · ')} (₹{confirmed.rides_amount})
+                <div className="rounded-xl bg-[#F2F9EB] border border-[#CFE6B5] p-3">
+                  <p className="text-[11px] font-bold uppercase text-[#3A6814]">Included Rides</p>
+                  <p className="mt-0.5 text-xs font-semibold text-[#102618] capitalize">
+                    {confirmed.selected_rides.map((r) => r.replace('-', ' ')).join(' · ')} (₹{confirmed.rides_amount})
                   </p>
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-3 border-t border-[#262626] font-mono">
-                <span className="text-xs text-[#888]">Saves ~{confirmed.time_saved_minutes}m vs counter line</span>
-                <span className="font-display text-3xl font-bold text-white">₹{confirmed.total_amount}</span>
+              <div className="flex items-center justify-between pt-3 border-t border-[#E6EEE7]">
+                <span className="text-xs font-medium text-[#52695B]">Saves ~{confirmed.time_saved_minutes}m vs counter line</span>
+                <span className="font-display text-3xl font-extrabold text-[#0D2114]">₹{confirmed.total_amount}</span>
               </div>
             </div>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 no-print">
-          <button onClick={downloadQr} className="btn-lime inline-flex items-center gap-2 px-5 py-3 text-xs cursor-pointer">
-            <Download className="h-4 w-4" /> DOWNLOAD QR
+          <button onClick={downloadQr} className="btn-lime-pill inline-flex items-center gap-2 px-5 py-2.5 text-sm cursor-pointer">
+            <Download className="h-4 w-4" /> Download QR PNG
           </button>
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 border border-[#333] px-4 py-3 font-mono text-xs uppercase text-white hover:border-[#C6F61E] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#14532D]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#14532D] hover:bg-[#F2F9EB] cursor-pointer"
           >
-            <Printer className="h-4 w-4" /> PRINT PASS
+            <Printer className="h-4 w-4" /> Print Pass
           </button>
           <button
             onClick={() => onNavigate('scanner')}
-            className="inline-flex items-center gap-2 border border-[#333] px-4 py-3 font-mono text-xs uppercase text-[#C6F61E] hover:bg-[#181818] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0F2B1A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#19442A] cursor-pointer"
           >
-            SCAN AT GATE <ArrowUpRight className="h-4 w-4" />
+            Scan at Gate <ArrowRight className="h-4 w-4" />
           </button>
           <button
             onClick={() => {
@@ -244,9 +251,9 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
               setVisitorName('');
               setVisitorEmail('');
             }}
-            className="px-4 py-3 font-mono text-xs uppercase text-[#888] hover:text-white cursor-pointer"
+            className="px-4 py-2.5 text-sm font-semibold text-[#52695B] hover:text-[#102618] cursor-pointer"
           >
-            BOOK ANOTHER
+            Book Another
           </button>
         </div>
       </div>
@@ -254,23 +261,21 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="py-8 pb-20 space-y-8">
-      <div className="border-b border-[#262626] pb-6">
-        <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#9A9A9A]">
-          <span className="h-1.5 w-1.5 bg-[#C6F61E]" />
-          <span>TIMED ENTRY + RIDE ADD-ONS</span>
-        </div>
-        <h1 className="mt-2 font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white">
-          BOOK YOUR PASS
+    <form onSubmit={handleSubmit} className="pb-20 space-y-6">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-wider text-[#5E9E12]">Timed Entry + Ride Bundles</p>
+        <h1 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-[#0D2114]">
+          Reserve Your Bokaro Pass
         </h1>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-8 space-y-8">
-          {/* 01 Park / Zoo */}
-          <div className="surface-card p-6 space-y-4">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-white">
-              <span className="text-[#C6F61E] mr-2">01</span> SELECT PARK OR ZOO (BOKARO)
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        <div className="lg:col-span-8 space-y-6">
+          {/* 1. Park / Zoo */}
+          <div className="card-elevated rounded-3xl p-6 space-y-4">
+            <h2 className="text-sm font-extrabold text-[#0D2114] flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14532D] text-xs text-white">1</span>
+              Choose Park or Zoo
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {zones.map((z) => {
@@ -283,33 +288,39 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                       setSelectedZone(z.id);
                       setSelectedRides([]);
                     }}
-                    className={`border p-4 text-left transition-all cursor-pointer ${
+                    className={`overflow-hidden rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 p-2.5 ${
                       active
-                        ? 'border-[#C6F61E] bg-[#C6F61E]/8'
-                        : 'border-[#2B2B2B] bg-[#0E0E0E] hover:border-[#4A4A4A]'
+                        ? 'border-[#14532D] bg-[#F2F9EB] ring-2 ring-[#86DC1A]/50'
+                        : 'border-[#DCE6DD] bg-white hover:border-[#86DC1A]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#C6F61E]">
-                        {z.category} · {z.sector}
-                      </span>
-                      <span className="font-mono text-sm font-bold text-white">₹{z.basePriceAdult}</span>
+                    <img
+                      src={ZONE_THUMBS[z.id]}
+                      alt={z.name}
+                      className="h-16 w-20 shrink-0 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase text-[#5E9E12]">{z.category} · {z.sector}</span>
+                        <span className="font-display text-sm font-extrabold text-[#0D2114]">₹{z.basePriceAdult}</span>
+                      </div>
+                      <p className="font-bold text-sm text-[#0D2114] truncate">{z.name}</p>
+                      <p className="text-[11px] text-[#52695B] truncate">{z.tagline}</p>
                     </div>
-                    <p className="mt-1.5 font-display text-lg font-bold text-white">{z.name}</p>
-                    <p className="mt-1 font-mono text-[11px] text-[#888]">{z.tagline}</p>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* 02 Optional Rides (Bull, Boat, Rope Ascending, Toy Train) */}
-          <div className="surface-card p-6 space-y-4">
+          {/* 2. Optional Rides */}
+          <div className="card-elevated rounded-3xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-white">
-                <span className="text-[#C6F61E] mr-2">02</span> ADD RIDES &amp; ACTIVITIES (OPTIONAL)
+              <h2 className="text-sm font-extrabold text-[#0D2114] flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14532D] text-xs text-white">2</span>
+                Add Rides &amp; Activities (Optional)
               </h2>
-              <span className="font-mono text-[10px] uppercase text-[#888]">Per guest pricing</span>
+              <span className="text-xs font-medium text-[#52695B]">Price per guest</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               {(zone?.rides ?? []).map((ride) => {
@@ -319,46 +330,47 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                     type="button"
                     key={ride.id}
                     onClick={() => toggleRide(ride.id)}
-                    className={`border p-4 text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+                    className={`rounded-2xl border p-4 text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                       active
-                        ? 'border-[#C6F61E] bg-[#C6F61E]/10'
-                        : 'border-[#2B2B2B] bg-[#0E0E0E] hover:border-[#555]'
+                        ? 'border-[#14532D] bg-[#F2F9EB] ring-2 ring-[#86DC1A]/50'
+                        : 'border-[#DCE6DD] bg-white hover:border-[#86DC1A]'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-[10px] uppercase text-[#888]">{ride.durationLabel}</span>
+                        <span className="text-[11px] font-semibold text-[#5A7061]">{ride.durationLabel}</span>
                         <div
-                          className={`flex h-4 w-4 items-center justify-center border ${
-                            active ? 'border-[#C6F61E] bg-[#C6F61E] text-[#0E0E0E]' : 'border-[#444]'
+                          className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                            active ? 'border-[#14532D] bg-[#86DC1A] text-[#0D2615]' : 'border-[#C9D8CB]'
                           }`}
                         >
                           {active && <Check className="h-3 w-3 stroke-[3]" />}
                         </div>
                       </div>
-                      <p className="mt-2 font-display text-base font-bold text-white">{ride.name}</p>
-                      <p className="mt-1 font-mono text-[10px] leading-relaxed text-[#888]">{ride.tagline}</p>
+                      <p className="mt-2 font-display text-base font-extrabold text-[#0D2114]">{ride.name}</p>
+                      <p className="mt-1 text-xs text-[#52695B]">{ride.tagline}</p>
                     </div>
-                    <p className="font-mono text-sm font-bold text-[#C6F61E]">+₹{ride.pricePerGuest} / guest</p>
+                    <p className="font-display text-sm font-extrabold text-[#14532D]">+₹{ride.pricePerGuest} / guest</p>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* 03 Date & Smart Time Slots */}
-          <div className="surface-card p-6 space-y-4">
+          {/* 3. Date & Time Slot */}
+          <div className="card-elevated rounded-3xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-white">
-                <span className="text-[#C6F61E] mr-2">03</span> CHOOSE ENTRY WINDOW
+              <h2 className="text-sm font-extrabold text-[#0D2114] flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14532D] text-xs text-white">3</span>
+                Select Smart Entry Slot
               </h2>
-              <label className="inline-flex items-center gap-2 border border-[#303030] bg-[#0E0E0E] px-3 py-1.5 font-mono text-xs text-white">
-                <Calendar className="h-3.5 w-3.5 text-[#C6F61E]" />
+              <label className="inline-flex items-center gap-2 rounded-full border border-[#DCE6DD] bg-[#F6FAF2] px-4 py-1.5 text-xs font-semibold text-[#102618]">
+                <Calendar className="h-3.5 w-3.5 text-[#14532D]" />
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="bg-transparent outline-none"
+                  className="bg-transparent outline-none font-mono"
                 />
               </label>
             </div>
@@ -367,35 +379,35 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                 const active = s.id === selectedSlotId;
                 const badgeClass =
                   s.congestionLevel === 'LOW'
-                    ? 'bg-[#C6F61E] text-[#0E0E0E]'
+                    ? 'bg-[#DCF7A8] text-[#143D1D]'
                     : s.congestionLevel === 'MODERATE'
-                      ? 'bg-amber-400 text-[#0E0E0E]'
-                      : 'bg-rose-500 text-white';
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-rose-100 text-rose-800';
                 return (
                   <button
                     type="button"
                     key={s.id}
                     onClick={() => setSelectedSlotId(s.id)}
-                    className={`border p-3.5 text-left transition-all cursor-pointer ${
+                    className={`rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                       active
-                        ? 'border-[#C6F61E] bg-[#C6F61E]/8'
-                        : 'border-[#2B2B2B] bg-[#0E0E0E] hover:border-[#4A4A4A]'
+                        ? 'border-[#14532D] bg-[#F2F9EB] ring-2 ring-[#86DC1A]/50'
+                        : 'border-[#DCE6DD] bg-white hover:border-[#86DC1A]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-white">{s.label}</span>
-                      <span className={`px-1.5 py-0.5 font-mono text-[9px] font-bold ${badgeClass}`}>
+                      <span className="font-mono text-xs font-bold text-[#0D2114]">{s.label}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${badgeClass}`}>
                         {s.congestionLevel}
                       </span>
                     </div>
-                    <div className="mt-2 flex items-center justify-between font-mono text-[11px] text-[#888]">
+                    <div className="mt-2 flex items-center justify-between text-xs text-[#52695B]">
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" /> ~{s.estWaitMinutes}m wait
                       </span>
-                      <span>
+                      <span className="font-mono">
                         {s.booked}/{s.capacity}
                         {s.discountPct > 0 && (
-                          <span className="ml-1.5 text-[#C6F61E]">-{s.discountPct}%</span>
+                          <span className="ml-1.5 font-bold text-[#3A7D0A]">-{s.discountPct}%</span>
                         )}
                       </span>
                     </div>
@@ -405,35 +417,36 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
             </div>
           </div>
 
-          {/* 04 Visitor Details */}
-          <div className="surface-card p-6 space-y-5">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-white">
-              <span className="text-[#C6F61E] mr-2">04</span> GUESTS &amp; DETAILS
+          {/* 4. Guests */}
+          <div className="card-elevated rounded-3xl p-6 space-y-5">
+            <h2 className="text-sm font-extrabold text-[#0D2114] flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14532D] text-xs text-white">4</span>
+              Guests &amp; Details
             </h2>
             <div className="grid gap-3 sm:grid-cols-3">
               {[
-                { label: 'ADULTS', sub: `₹${zone?.basePriceAdult ?? 20}`, value: adultCount, set: setAdultCount },
-                { label: 'CHILDREN', sub: `₹${zone?.basePriceChild ?? 10}`, value: childCount, set: setChildCount },
-                { label: 'SENIORS', sub: `₹${zone?.basePriceSenior ?? 10}`, value: seniorCount, set: setSeniorCount },
+                { label: 'Adults', sub: `₹${zone?.basePriceAdult ?? 20}`, value: adultCount, set: setAdultCount },
+                { label: 'Children', sub: `₹${zone?.basePriceChild ?? 10}`, value: childCount, set: setChildCount },
+                { label: 'Seniors', sub: `₹${zone?.basePriceSenior ?? 10}`, value: seniorCount, set: setSeniorCount },
               ].map((item) => (
-                <div key={item.label} className="border border-[#2B2B2B] bg-[#0E0E0E] p-3.5 flex items-center justify-between">
+                <div key={item.label} className="rounded-2xl border border-[#DCE6DD] bg-[#F8FBF6] p-3.5 flex items-center justify-between">
                   <div>
-                    <p className="font-mono text-xs font-bold text-white">{item.label}</p>
-                    <p className="font-mono text-[11px] text-[#888]">{item.sub}</p>
+                    <p className="text-sm font-bold text-[#0D2114]">{item.label}</p>
+                    <p className="text-xs font-semibold text-[#52695B]">{item.sub}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => item.set(Math.max(0, item.value - 1))}
-                      className="flex h-7 w-7 items-center justify-center border border-[#333] text-white hover:border-[#C6F61E] cursor-pointer"
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-[#CBD8CD] bg-white hover:bg-[#EAF4DF] cursor-pointer"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="w-5 text-center font-mono text-sm font-bold text-white">{item.value}</span>
+                    <span className="w-5 text-center font-mono text-sm font-bold">{item.value}</span>
                     <button
                       type="button"
                       onClick={() => item.set(Math.min(15, item.value + 1))}
-                      className="flex h-7 w-7 items-center justify-center border border-[#333] text-white hover:border-[#C6F61E] cursor-pointer"
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-[#CBD8CD] bg-white hover:bg-[#EAF4DF] cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -446,108 +459,106 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
               <input
                 type="text"
                 required
-                placeholder="Full Name (e.g., Rohan Verma)"
+                placeholder="Full Name (e.g., Shreya Sinha)"
                 value={visitorName}
                 onChange={(e) => setVisitorName(e.target.value)}
-                className="w-full border border-[#2F2F2F] bg-[#0E0E0E] px-4 py-3 font-mono text-xs text-white placeholder:text-[#666] outline-none focus:border-[#C6F61E]"
+                className="w-full rounded-xl border border-[#DCE6DD] bg-[#F8FBF6] px-4 py-3 text-sm outline-none focus:border-[#14532D] focus:bg-white"
               />
               <input
                 type="email"
                 required
-                placeholder="Email (for QR pass delivery)"
+                placeholder="Email (for QR delivery)"
                 value={visitorEmail}
                 onChange={(e) => setVisitorEmail(e.target.value)}
-                className="w-full border border-[#2F2F2F] bg-[#0E0E0E] px-4 py-3 font-mono text-xs text-white placeholder:text-[#666] outline-none focus:border-[#C6F61E]"
+                className="w-full rounded-xl border border-[#DCE6DD] bg-[#F8FBF6] px-4 py-3 text-sm outline-none focus:border-[#14532D] focus:bg-white"
               />
             </div>
 
-            <label className="flex items-center justify-between border border-[#C6F61E]/35 bg-[#C6F61E]/6 p-4 cursor-pointer">
+            <label className="flex items-center justify-between rounded-2xl border border-[#BBE583] bg-[#F2F9EB] p-4 cursor-pointer">
               <div>
-                <p className="font-mono text-xs font-bold uppercase text-[#C6F61E]">
+                <p className="text-sm font-bold text-[#143D1D]">
                   Fast-Lane QR Priority (+₹{zone?.fastLaneFee ?? 10}/guest)
                 </p>
-                <p className="font-mono text-[11px] text-[#B8B8B8] mt-0.5">
-                  Guaranteed ~1 min walk-through turnstile access
-                </p>
+                <p className="text-xs text-[#3A6814]">Guaranteed ~1 min walk-through turnstile access</p>
               </div>
               <input
                 type="checkbox"
                 checked={fastLane}
                 onChange={(e) => setFastLane(e.target.checked)}
-                className="h-5 w-5 accent-[#C6F61E] cursor-pointer"
+                className="h-5 w-5 accent-[#14532D] cursor-pointer"
               />
             </label>
           </div>
         </div>
 
-        {/* Sticky Order Summary */}
+        {/* Summary */}
         <div className="lg:col-span-4 lg:sticky lg:top-24">
-          <div className="surface-card p-6 space-y-5">
-            <h3 className="font-display text-2xl font-bold uppercase text-white border-b border-[#262626] pb-3">
-              PASS SUMMARY
+          <div className="panel-forest rounded-3xl p-6 space-y-5 shadow-xl">
+            <h3 className="font-display text-2xl font-extrabold border-b border-white/15 pb-3">
+              Pass Summary
             </h3>
 
-            <div className="space-y-2.5 font-mono text-xs">
+            <div className="space-y-2.5 text-sm">
               <div className="flex justify-between gap-2">
-                <span className="text-[#888]">LOCATION</span>
-                <span className="font-bold text-white text-right">{zone?.name}</span>
+                <span className="text-emerald-200/80">Location</span>
+                <span className="font-bold text-right">{zone?.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#888]">SLOT</span>
-                <span className="text-white">{slot?.label ?? '—'}</span>
+                <span className="text-emerald-200/80">Slot</span>
+                <span className="font-mono text-xs">{slot?.label ?? '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#888]">SMART GATE</span>
-                <span className="text-[#C6F61E] font-bold">{gate?.shortName ?? 'City Park'}</span>
+                <span className="text-emerald-200/80">Assigned Gate</span>
+                <span className="font-bold text-[#A8F542]">{gate?.shortName ?? 'City Park'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#888]">GUESTS</span>
-                <span className="text-white">{totalVisitors}</span>
+                <span className="text-emerald-200/80">Guests</span>
+                <span className="font-mono font-bold">{totalVisitors}</span>
               </div>
             </div>
 
-            <div className="border border-[#272727] bg-[#0E0E0E] p-3 font-mono text-[11px] space-y-1">
-              <div className="flex justify-between text-[#888]">
-                <span>Counter wait</span>
-                <span className="line-through text-rose-400">{slot?.walkinWaitMinutes ?? 24}m</span>
+            <div className="rounded-2xl bg-white/10 p-3.5 text-xs space-y-1">
+              <div className="flex justify-between text-emerald-100/80">
+                <span>Counter line wait</span>
+                <span className="font-mono line-through text-rose-300">{slot?.walkinWaitMinutes ?? 24} min</span>
               </div>
-              <div className="flex justify-between text-[#C6F61E] font-bold">
+              <div className="flex justify-between font-bold text-[#A8F542]">
                 <span>QR gate wait</span>
-                <span>{estWait}m (saves ~{estSaved}m)</span>
+                <span className="font-mono">{estWait} min (saves ~{estSaved}m)</span>
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#262626] pt-4 font-mono text-xs">
-              <div className="flex justify-between text-[#B0B0B0]">
+            <div className="space-y-2 border-t border-white/15 pt-4 text-sm">
+              <div className="flex justify-between text-emerald-100/80">
                 <span>Entry Tickets</span>
-                <span>₹{entrySubtotal}</span>
+                <span className="font-mono">₹{entrySubtotal}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[#C6F61E]">
+                <div className="flex justify-between text-[#A8F542]">
                   <span>Off-peak Discount ({slot?.discountPct}%)</span>
-                  <span>-₹{discount}</span>
+                  <span className="font-mono">-₹{discount}</span>
                 </div>
               )}
               {ridesTotal > 0 && (
-                <div className="flex justify-between text-[#B0B0B0]">
-                  <span>Rides ({selectedRides.length} selected)</span>
-                  <span>₹{ridesTotal}</span>
+                <div className="flex justify-between text-emerald-100/80">
+                  <span>Rides ({selectedRides.length})</span>
+                  <span className="font-mono">₹{ridesTotal}</span>
                 </div>
               )}
               {fastLaneTotal > 0 && (
-                <div className="flex justify-between text-[#B0B0B0]">
+                <div className="flex justify-between text-emerald-100/80">
                   <span>Fast-Lane Priority</span>
-                  <span>₹{fastLaneTotal}</span>
+                  <span className="font-mono">₹{fastLaneTotal}</span>
                 </div>
               )}
-              <div className="flex items-baseline justify-between pt-3 border-t border-[#262626]">
-                <span className="text-[#888]">TOTAL PAYABLE</span>
-                <span className="font-display text-3xl font-bold text-white">₹{total}</span>
+              <div className="flex items-baseline justify-between pt-3 border-t border-white/15">
+                <span className="text-emerald-200/80">Total Payable</span>
+                <span className="font-display text-3xl font-extrabold text-white">₹{total}</span>
               </div>
             </div>
 
             {error && (
-              <p className="border border-rose-500/40 bg-rose-500/10 px-3 py-2 font-mono text-xs text-rose-300">
+              <p className="rounded-xl bg-rose-500/20 border border-rose-400/40 px-3 py-2 text-xs text-rose-100">
                 {error}
               </p>
             )}
@@ -555,10 +566,10 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
             <button
               type="submit"
               disabled={submitting || totalVisitors < 1}
-              className="btn-lime w-full inline-flex items-center justify-center gap-2 py-4 text-xs disabled:opacity-50 cursor-pointer"
+              className="btn-lime-pill w-full inline-flex items-center justify-center gap-2 py-3.5 text-sm disabled:opacity-50 cursor-pointer"
             >
               <Ticket className="h-4 w-4" />
-              <span>{submitting ? 'ISSUING PASS…' : 'GENERATE QR PASS'}</span>
+              <span>{submitting ? 'Generating Pass…' : 'Generate QR Pass'}</span>
             </button>
           </div>
         </div>
