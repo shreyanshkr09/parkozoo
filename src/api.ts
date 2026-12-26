@@ -43,6 +43,7 @@ export const api = {
     adult_count: number;
     child_count: number;
     senior_count: number;
+    selected_rides?: string[];
     fast_lane: boolean;
     gate_id?: GateId;
   }) =>

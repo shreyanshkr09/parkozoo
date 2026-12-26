@@ -19,8 +19,8 @@ export const PRESET_QUERIES = [
   },
   {
     id: 'zone-revenue',
-    label: 'Bookings & Revenue by Zone',
-    sql: `SELECT park_zone, COUNT(*) AS orders, SUM(visitor_count) AS visitors, ROUND(SUM(total_amount), 2) AS revenue_usd, ROUND(AVG(time_saved_minutes), 1) AS avg_min_saved\nFROM iceberg.gateflow_lakehouse.ticket_bookings\nGROUP BY park_zone\nORDER BY visitors DESC;`,
+    label: 'Bookings & Revenue (INR) by Park',
+    sql: `SELECT park_zone, COUNT(*) AS orders, SUM(visitor_count) AS visitors, ROUND(SUM(total_amount), 2) AS revenue_inr, ROUND(SUM(rides_amount), 2) AS rides_inr\nFROM iceberg.gateflow_lakehouse.ticket_bookings\nGROUP BY park_zone\nORDER BY visitors DESC;`,
   },
   {
     id: 'slot-demand',
@@ -34,7 +34,7 @@ export const PRESET_QUERIES = [
   },
   {
     id: 's3-baseline',
-    label: 'S3 Historical Baseline vs Holiday',
+    label: 'S3 Historical Footfall (Bokaro)',
     sql: `SELECT park_zone, day_type, SUM(visitor_total) AS total_visitors, ROUND(AVG(avg_walkin_wait_min), 1) AS walkin_wait_min\nFROM iceberg.gateflow_lakehouse.historical_footfall\nGROUP BY park_zone, day_type\nORDER BY walkin_wait_min DESC;`,
   },
 ];
@@ -96,11 +96,11 @@ export function runLakehouseQuery(
         park_zone,
         orders: list.length,
         visitors: list.reduce((s, x) => s + x.visitor_count, 0),
-        revenue_usd: round(list.reduce((s, x) => s + x.total_amount, 0), 2),
-        avg_min_saved: round(avg(list.map((x) => x.time_saved_minutes))),
+        revenue_inr: round(list.reduce((s, x) => s + x.total_amount, 0), 2),
+        rides_inr: round(list.reduce((s, x) => s + (x.rides_amount ?? 0), 0), 2),
       }))
       .sort((a, b) => b.visitors - a.visitors);
-    columns = ['park_zone', 'orders', 'visitors', 'revenue_usd', 'avg_min_saved'];
+    columns = ['park_zone', 'orders', 'visitors', 'revenue_inr', 'rides_inr'];
   } else if (
     presetId === 'slot-demand' ||
     (normalized.includes('ticket_bookings') && normalized.includes('entry_slot') && normalized.includes('group by'))
@@ -196,6 +196,7 @@ export function runLakehouseQuery(
       entry_slot: b.entry_slot,
       gate_id: b.gate_id,
       visitor_count: b.visitor_count,
+      rides_amount: b.rides_amount,
       total_amount: b.total_amount,
       status: b.status,
     }));
@@ -209,7 +210,7 @@ export function runLakehouseQuery(
     columns,
     rows,
     rowCount: rows.length,
-    executionMs: Math.max(1.2, Number((performance.now() - start + 3.4).toFixed(1))),
+    executionMs: Math.max(1.2, Number((performance.now() - start + 3.1).toFixed(1))),
     snapshotId,
   };
 }

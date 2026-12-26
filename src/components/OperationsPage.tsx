@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
+  ArrowUpRight,
+  Play,
+  RefreshCw,
+  Scale,
+  Terminal,
+  Zap,
+} from 'lucide-react';
+import {
   Area,
   AreaChart,
   Bar,
@@ -12,19 +21,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Clock,
-  DollarSign,
-  Play,
-  RefreshCw,
-  Scale,
-  Terminal,
-  TrendingDown,
-  Users,
-  Zap,
-} from 'lucide-react';
 import { api } from '../api';
 import type { DashboardMetrics, PresetQuery, QueryResult } from '../types';
 
@@ -84,173 +80,161 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
   const recs = metrics?.recommendations ?? [];
 
   return (
-    <div className="pb-16 space-y-6">
-      {/* Header & Simulator Controls */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="py-8 pb-20 space-y-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between border-b border-[#262626] pb-6">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700">
-            Command Center · Iceberg Analytics
-          </p>
-          <h1 className="font-display text-4xl text-[#111E17]">Live Congestion &amp; Operations</h1>
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#9A9A9A]">
+            <span className="h-1.5 w-1.5 bg-[#C6F61E]" />
+            <span>BOKARO COMMAND CENTER · ICEBERG ANALYTICS</span>
+          </div>
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white">
+            LIVE OPERATIONS
+          </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => triggerBurst('rush')}
             disabled={busyAction !== null}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-amber-500 disabled:opacity-60 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 border border-amber-400/50 bg-amber-400/10 px-4 py-2.5 font-mono text-[11px] font-bold uppercase text-amber-300 hover:bg-amber-400/20 disabled:opacity-50 cursor-pointer"
           >
             <Zap className="h-3.5 w-3.5" />
-            {busyAction === 'rush' ? 'Simulating Rush…' : 'Simulate Rush-Hour Wave'}
+            {busyAction === 'rush' ? 'SIMULATING…' : 'RUSH-HOUR WAVE'}
           </button>
           <button
             onClick={() => triggerBurst('rebalance')}
             disabled={busyAction !== null}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E7C4F] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0B6640] disabled:opacity-60 transition-colors cursor-pointer"
+            className="btn-lime inline-flex items-center gap-1.5 px-4 py-2.5 text-[11px] disabled:opacity-50 cursor-pointer"
           >
             <Scale className="h-3.5 w-3.5" />
-            {busyAction === 'rebalance' ? 'Rebalancing…' : 'Apply Smart Rebalance'}
+            {busyAction === 'rebalance' ? 'BALANCING…' : 'SMART REBALANCE'}
           </button>
           <button
             onClick={() => onRefresh()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE4DC] bg-white px-3.5 py-2.5 text-xs font-medium text-[#2E3F35] hover:bg-[#F1F5F1] cursor-pointer"
+            className="inline-flex items-center justify-center border border-[#303030] px-3 py-2.5 text-white hover:border-[#C6F61E] cursor-pointer"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            <RefreshCw className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-l border-[#262626]">
         {[
-          { label: 'Avg QR Wait', value: `${kpis?.avgWaitMin ?? 0}m`, sub: `Walk-in: ${kpis?.avgWalkinWaitMin ?? 0}m`, icon: Clock, tone: 'text-emerald-700 bg-emerald-50' },
-          { label: 'Congestion Relief', value: `${kpis?.congestionReliefPct ?? 0}%`, sub: 'Time saved vs. paper tickets', icon: TrendingDown, tone: 'text-teal-700 bg-teal-50' },
-          { label: 'Checked-In / Booked', value: `${kpis?.totalCheckedIn ?? 0} / ${kpis?.totalVisitorsBooked ?? 0}`, sub: `${kpis?.totalBookings ?? 0} total orders`, icon: Users, tone: 'text-sky-700 bg-sky-50' },
-          { label: 'Ticketing Revenue', value: `$${(kpis?.totalRevenue ?? 0).toLocaleString()}`, sub: 'Live from ticket_bookings', icon: DollarSign, tone: 'text-indigo-700 bg-indigo-50' },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <div key={item.label} className="surface-card rounded-2xl p-5 flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-[#5A6E62]">{item.label}</p>
-                <p className="mt-2 font-mono text-2xl font-bold text-[#111E17]">{item.value}</p>
-                <p className="mt-1 text-xs text-[#5A6E62]">{item.sub}</p>
-              </div>
-              <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${item.tone}`}>
-                <Icon className="h-4 w-4" />
-              </div>
-            </div>
-          );
-        })}
+          { label: 'AVG QR WAIT', value: `${kpis?.avgWaitMin ?? 0}m`, sub: `Counter: ${kpis?.avgWalkinWaitMin ?? 0}m` },
+          { label: 'CONGESTION RELIEF', value: `-${kpis?.congestionReliefPct ?? 0}%`, sub: 'vs. paper ticket line' },
+          { label: 'SCANNED / BOOKED', value: `${kpis?.totalCheckedIn ?? 0}/${kpis?.totalVisitorsBooked ?? 0}`, sub: `${kpis?.totalBookings ?? 0} orders` },
+          { label: 'REVENUE (INR)', value: `₹${(kpis?.totalRevenue ?? 0).toLocaleString('en-IN')}`, sub: `Rides: ₹${(kpis?.ridesRevenue ?? 0).toLocaleString('en-IN')}` },
+        ].map((item) => (
+          <div key={item.label} className="border-r border-b border-[#262626] bg-[#111111] p-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7D7D7D]">{item.label}</p>
+            <p className="mt-2 font-display text-3xl font-bold text-white">{item.value}</p>
+            <p className="mt-1 font-mono text-[11px] text-[#787878]">{item.sub}</p>
+          </div>
+        ))}
       </div>
 
-      {/* Rebalance Recommendations */}
+      {/* Recommendations */}
       <div className="grid gap-4 md:grid-cols-2">
         {recs.map((rec) => {
           const style =
             rec.severity === 'CRITICAL'
-              ? 'border-rose-200 bg-rose-50/70 text-rose-950'
+              ? 'border-rose-500/50 bg-rose-500/10 text-rose-100'
               : rec.severity === 'WARNING'
-                ? 'border-amber-200 bg-amber-50/70 text-amber-950'
-                : 'border-emerald-200 bg-emerald-50/70 text-emerald-950';
+                ? 'border-amber-400/50 bg-amber-400/10 text-amber-100'
+                : 'border-[#C6F61E]/40 bg-[#C6F61E]/8 text-[#EBFFB0]';
           return (
-            <div key={rec.id} className={`rounded-2xl border p-4 flex items-start gap-3 ${style}`}>
-              <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 opacity-80" />
-              <div className="flex-1">
+            <div key={rec.id} className={`border p-4 flex items-start gap-3 ${style}`}>
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <div className="flex-1 font-mono">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-semibold">{rec.title}</p>
+                  <p className="text-xs font-bold uppercase">{rec.title}</p>
                   {rec.estimatedSavingsMin > 0 && (
-                    <span className="rounded-full bg-white/80 px-2 py-0.5 font-mono text-[11px] font-semibold">
-                      -{rec.estimatedSavingsMin}m wait
+                    <span className="bg-[#0E0E0E] px-2 py-0.5 text-[10px] font-bold">
+                      -{rec.estimatedSavingsMin}M
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs opacity-85 leading-relaxed">{rec.description}</p>
+                <p className="mt-1 text-[11px] opacity-85 leading-relaxed">{rec.description}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Charts Grid */}
+      {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 surface-card rounded-3xl p-6 space-y-4">
+        <div className="lg:col-span-7 surface-card p-6 space-y-4">
           <div>
-            <h2 className="text-base font-semibold text-[#111E17]">Wait Time: Walk-In Line vs. GateFlow QR</h2>
-            <p className="text-xs text-[#5A6E62]">Minutes waiting per hourly entry slot (from S3 baseline + live Kafka)</p>
+            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-white">
+              WAIT TIME: COUNTER VS. GATEFLOW QR
+            </h2>
+            <p className="font-mono text-[11px] text-[#777]">Minutes waiting per hourly entry slot</p>
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trend} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
                 <defs>
                   <linearGradient id="walkinGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#E11D48" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#E11D48" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#F43F5E" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="qrGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0E7C4F" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#0E7C4F" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#C6F61E" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#C6F61E" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E6EDE6" />
-                <XAxis dataKey="slot" tick={{ fontSize: 11, fill: '#5A6E62' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#5A6E62' }} unit="m" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#232323" />
+                <XAxis dataKey="slot" tick={{ fontSize: 11, fill: '#888' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#888' }} unit="m" />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #DCE4DC',
+                    backgroundColor: '#111111',
+                    border: '1px solid #333',
+                    color: '#fff',
                     fontSize: '12px',
+                    fontFamily: 'JetBrains Mono',
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Area
-                  type="monotone"
-                  dataKey="walkinWait"
-                  name="Walk-in Desk (min)"
-                  stroke="#E11D48"
-                  strokeWidth={2}
-                  fill="url(#walkinGrad)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="qrWait"
-                  name="GateFlow QR (min)"
-                  stroke="#0E7C4F"
-                  strokeWidth={2.5}
-                  fill="url(#qrGrad)"
-                />
+                <Legend wrapperStyle={{ fontSize: '11px', fontFamily: 'JetBrains Mono' }} />
+                <Area type="monotone" dataKey="walkinWait" name="Counter Line (m)" stroke="#F43F5E" strokeWidth={2} fill="url(#walkinGrad)" />
+                <Area type="monotone" dataKey="qrWait" name="GateFlow QR (m)" stroke="#C6F61E" strokeWidth={2.5} fill="url(#qrGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-5 surface-card rounded-3xl p-6 space-y-4">
+        <div className="lg:col-span-5 surface-card p-6 space-y-4">
           <div>
-            <h2 className="text-base font-semibold text-[#111E17]">Live Gate Load (%)</h2>
-            <p className="text-xs text-[#5A6E62]">Current utilization across all 4 park entrances</p>
+            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-white">
+              LIVE GATE LOAD (%)
+            </h2>
+            <p className="font-mono text-[11px] text-[#777]">Bokaro entrance utilization</p>
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={gates} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E6EDE6" />
-                <XAxis dataKey="shortName" tick={{ fontSize: 11, fill: '#5A6E62' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#5A6E62' }} domain={[0, 100]} unit="%" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#232323" />
+                <XAxis dataKey="shortName" tick={{ fontSize: 11, fill: '#888' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#888' }} domain={[0, 100]} unit="%" />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #DCE4DC',
+                    backgroundColor: '#111111',
+                    border: '1px solid #333',
+                    color: '#fff',
                     fontSize: '12px',
+                    fontFamily: 'JetBrains Mono',
                   }}
                 />
-                <Bar dataKey="load_pct" name="Gate Load %" radius={[8, 8, 0, 0]}>
+                <Bar dataKey="load_pct" name="Load %">
                   {gates.map((entry) => (
                     <Cell
                       key={entry.gate_id}
                       fill={
                         entry.status === 'CONGESTED'
-                          ? '#E11D48'
+                          ? '#F43F5E'
                           : entry.status === 'BUSY'
-                            ? '#D97706'
-                            : '#0E7C4F'
+                            ? '#FBBF24'
+                            : '#C6F61E'
                       }
                     />
                   ))}
@@ -261,46 +245,40 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
         </div>
       </div>
 
-      {/* Lakehouse SQL Explorer */}
-      <div className="surface-dark rounded-3xl p-6 sm:p-8 text-white space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* SQL Explorer */}
+      <div className="surface-card p-6 sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-300">
-              <Terminal className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center bg-[#C6F61E] text-[#0E0E0E]">
+              <Terminal className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold">Lakehouse SQL Explorer</h2>
-              <p className="text-xs text-emerald-100/65">
-                Query synced Apache Iceberg / Parquet tables directly
-              </p>
+              <h2 className="font-display text-xl font-bold uppercase text-white">LAKEHOUSE SQL EXPLORER</h2>
+              <p className="font-mono text-[11px] text-[#777]">Query synced Iceberg / Parquet tables directly</p>
             </div>
           </div>
 
           {queryResult && (
-            <div className="flex items-center gap-2 font-mono text-[11px] text-emerald-200/80">
-              <span className="rounded-lg bg-white/8 px-2.5 py-1">{queryResult.rowCount} rows</span>
-              <span className="rounded-lg bg-white/8 px-2.5 py-1">{queryResult.executionMs} ms</span>
-              <span className="hidden sm:inline rounded-lg bg-emerald-500/15 px-2.5 py-1 text-emerald-300">
-                {queryResult.snapshotId.slice(0, 18)}
-              </span>
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase">
+              <span className="border border-[#333] px-2 py-1 text-white">{queryResult.rowCount} ROWS</span>
+              <span className="border border-[#333] px-2 py-1 text-[#C6F61E]">{queryResult.executionMs} MS</span>
             </div>
           )}
         </div>
 
-        {/* Preset Query Pills */}
         <div className="flex flex-wrap gap-2">
           {presets.map((p) => (
             <button
               key={p.id}
               onClick={() => executeQuery(p.sql, p.id)}
-              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1 border px-3 py-1.5 font-mono text-[11px] uppercase cursor-pointer ${
                 queryResult?.queryId === p.id
-                  ? 'border-emerald-400 bg-emerald-400/20 text-emerald-200'
-                  : 'border-white/15 bg-white/5 text-emerald-100/75 hover:bg-white/10'
+                  ? 'border-[#C6F61E] bg-[#C6F61E] text-[#0E0E0E] font-bold'
+                  : 'border-[#303030] text-[#B8B8B8] hover:border-[#C6F61E]'
               }`}
             >
               {p.label}
-              <ArrowRight className="h-3 w-3 opacity-70" />
+              <ArrowUpRight className="h-3 w-3" />
             </button>
           ))}
         </div>
@@ -312,34 +290,34 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
               onChange={(e) => setSql(e.target.value)}
               rows={7}
               spellCheck={false}
-              className="w-full rounded-2xl border border-emerald-400/20 bg-[#07110C] p-4 font-mono text-xs leading-relaxed text-emerald-100 outline-none focus:border-emerald-400 slim-scroll"
+              className="w-full border border-[#303030] bg-[#0B0B0B] p-4 font-mono text-xs leading-relaxed text-[#E5E5E5] outline-none focus:border-[#C6F61E] slim-scroll"
             />
             <button
               onClick={() => executeQuery()}
               disabled={runningQuery}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-semibold text-[#0C1812] hover:bg-emerald-300 disabled:opacity-60 cursor-pointer"
+              className="btn-lime inline-flex items-center gap-2 px-4 py-2.5 text-[11px] disabled:opacity-50 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5" />
-              {runningQuery ? 'Executing…' : 'Run Query on Snapshot'}
+              {runningQuery ? 'EXECUTING…' : 'RUN QUERY'}
             </button>
           </div>
 
-          <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-white/10 bg-[#07110C]">
+          <div className="lg:col-span-7 overflow-hidden border border-[#2A2A2A] bg-[#0B0B0B]">
             <div className="overflow-x-auto max-h-64 slim-scroll">
               {queryResult && queryResult.rows.length > 0 ? (
                 <table className="w-full text-left font-mono text-xs">
-                  <thead className="sticky top-0 bg-[#0D1E15] text-emerald-300">
+                  <thead className="sticky top-0 bg-[#151515] text-[#C6F61E]">
                     <tr>
                       {queryResult.columns.map((col) => (
-                        <th key={col} className="px-3.5 py-2.5 font-medium whitespace-nowrap border-b border-white/10">
+                        <th key={col} className="px-3.5 py-2.5 text-[10px] uppercase whitespace-nowrap border-b border-[#262626]">
                           {col}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5 text-emerald-50/85">
+                  <tbody className="divide-y divide-[#1D1D1D] text-[#E5E5E5]">
                     {queryResult.rows.map((row, idx) => (
-                      <tr key={idx} className="hover:bg-white/5">
+                      <tr key={idx} className="hover:bg-[#171717]">
                         {queryResult.columns.map((col) => (
                           <td key={col} className="px-3.5 py-2 whitespace-nowrap">
                             {String(row[col] ?? '')}
@@ -350,8 +328,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
                   </tbody>
                 </table>
               ) : (
-                <div className="p-8 text-center text-xs text-emerald-100/50">
-                  Select a preset query or click Run Query to inspect lakehouse tables.
+                <div className="p-8 text-center font-mono text-xs text-[#666]">
+                  Click a preset query to inspect Bokaro lakehouse tables.
                 </div>
               )}
             </div>

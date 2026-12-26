@@ -32,12 +32,12 @@ function playBeep(ok: boolean) {
     osc.start();
     osc.stop(ctx.currentTime + (ok ? 0.14 : 0.28));
   } catch {
-    // Ignore audio context blocks
+    // ignore
   }
 }
 
 export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScanned }) => {
-  const [selectedGate, setSelectedGate] = useState<GateId>('east-express');
+  const [selectedGate, setSelectedGate] = useState<GateId>('citypark-north');
   const [code, setCode] = useState('');
   const [soundOn, setSoundOn] = useState(true);
   const [scanning, setScanning] = useState(false);
@@ -79,42 +79,44 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
   const activeGate = gates.find((g) => g.id === selectedGate);
 
   return (
-    <div className="pb-16 space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div className="py-8 pb-20 space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#262626] pb-6">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700">
-            Staff Turnstile Console
-          </p>
-          <h1 className="font-display text-4xl text-[#111E17]">Express QR Gate Scanner</h1>
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#9A9A9A]">
+            <span className="h-1.5 w-1.5 bg-[#C6F61E]" />
+            <span>STAFF TURNSTILE CONSOLE</span>
+          </div>
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white">
+            GATE QR SCANNER
+          </h1>
         </div>
         <button
           onClick={() => setSoundOn((v) => !v)}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-[#DCE4DC] bg-white px-3.5 py-2 text-xs font-medium text-[#2E3F35] hover:bg-[#F1F5F1] cursor-pointer"
+          className="inline-flex items-center gap-2 border border-[#303030] px-4 py-2 font-mono text-[11px] uppercase text-[#C8C8C8] hover:border-[#C6F61E] cursor-pointer"
         >
-          {soundOn ? <Volume2 className="h-3.5 w-3.5 text-emerald-700" /> : <VolumeX className="h-3.5 w-3.5" />}
-          {soundOn ? 'Chime On' : 'Chime Muted'}
+          {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[#C6F61E]" /> : <VolumeX className="h-3.5 w-3.5" />}
+          {soundOn ? 'CHIME ON' : 'MUTED'}
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
-        {/* Scanner Terminal */}
-        <div className="lg:col-span-7 space-y-5">
-          <div className="surface-dark rounded-3xl p-6 sm:p-8 text-white space-y-6">
+      <div className="grid gap-8 lg:grid-cols-12 items-start">
+        <div className="lg:col-span-7 space-y-6">
+          <div className="surface-card p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-300">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center bg-[#C6F61E] text-[#0E0E0E]">
                   <ScanLine className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-mono text-emerald-300 uppercase">Active Turnstile</p>
-                  <p className="text-base font-semibold">{activeGate?.name ?? selectedGate}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-[#C6F61E]">ACTIVE TURNSTILE</p>
+                  <p className="font-display text-lg font-bold text-white">{activeGate?.name ?? selectedGate}</p>
                 </div>
               </div>
 
               <select
                 value={selectedGate}
                 onChange={(e) => setSelectedGate(e.target.value as GateId)}
-                className="rounded-xl border border-emerald-400/25 bg-[#08120D] px-3 py-2 text-xs font-medium text-emerald-100 outline-none cursor-pointer"
+                className="border border-[#333] bg-[#0E0E0E] px-3 py-2 font-mono text-xs text-white outline-none focus:border-[#C6F61E] cursor-pointer"
               >
                 {gates.map((g) => (
                   <option key={g.id} value={g.id}>
@@ -132,106 +134,104 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
               className="flex flex-col sm:flex-row gap-3"
             >
               <div className="relative flex-1">
-                <QrCode className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-300/70" />
+                <QrCode className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#777]" />
                 <input
                   type="text"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="Scan QR payload or type Booking ID (e.g. GF-1043)"
-                  className="w-full rounded-xl border border-emerald-400/25 bg-[#08120D] pl-10 pr-4 py-3 font-mono text-sm text-white placeholder:text-emerald-100/35 outline-none focus:border-emerald-400"
+                  placeholder="Scan QR or enter ID (e.g. BK-2043)"
+                  className="w-full border border-[#303030] bg-[#0E0E0E] pl-10 pr-4 py-3.5 font-mono text-xs text-white placeholder:text-[#666] outline-none focus:border-[#C6F61E]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={scanning || !code.trim()}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-[#0C1812] hover:bg-emerald-300 disabled:opacity-50 cursor-pointer"
+                className="btn-lime inline-flex items-center justify-center gap-2 px-5 py-3.5 text-xs disabled:opacity-50 cursor-pointer"
               >
                 <Zap className="h-4 w-4" />
-                {scanning ? 'Validating…' : 'Verify & Open Gate'}
+                {scanning ? 'CHECKING…' : 'VERIFY & OPEN'}
               </button>
             </form>
 
-            {/* Instant Validation Result */}
             {lastResult ? (
               <div
-                className={`rounded-2xl border p-4 flex items-start gap-3 ${
+                className={`border p-4 flex items-start gap-3 ${
                   lastResult.scan.status === 'GRANTED'
-                    ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-100'
+                    ? 'border-[#C6F61E]/60 bg-[#C6F61E]/10 text-[#ECFFA4]'
                     : lastResult.scan.status === 'DUPLICATE'
-                      ? 'border-amber-400/40 bg-amber-500/15 text-amber-100'
-                      : 'border-rose-400/40 bg-rose-500/15 text-rose-100'
+                      ? 'border-amber-400/50 bg-amber-400/10 text-amber-200'
+                      : 'border-rose-500/50 bg-rose-500/10 text-rose-200'
                 }`}
               >
                 {lastResult.scan.status === 'GRANTED' ? (
-                  <CheckCircle2 className="h-6 w-6 text-emerald-300 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-5 w-5 text-[#C6F61E] shrink-0 mt-0.5" />
                 ) : lastResult.scan.status === 'DUPLICATE' ? (
-                  <AlertTriangle className="h-6 w-6 text-amber-300 shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
                 ) : (
-                  <ShieldX className="h-6 w-6 text-rose-300 shrink-0 mt-0.5" />
+                  <ShieldX className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
                 )}
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 font-mono text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold uppercase tracking-wider">
-                      {lastResult.scan.status}
-                    </span>
-                    <span className="font-mono text-[11px] opacity-80">
-                      {lastResult.scan.scan_duration_ms} ms · Kafka offset #{lastResult.scan._kafka_offset}
+                    <span className="font-bold uppercase tracking-wider">{lastResult.scan.status}</span>
+                    <span className="text-[11px] opacity-80">
+                      {lastResult.scan.scan_duration_ms}ms · Kafka #{lastResult.scan._kafka_offset}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-medium">{lastResult.message}</p>
+                  <p className="mt-1.5 leading-relaxed">{lastResult.message}</p>
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-xs text-emerald-100/70">
-                Waiting for QR scan. Click any active booking on the right for an instant turnstile test — every scan publishes to Kafka <code className="font-mono text-emerald-300">gate_entry_scans</code> and updates gate wait times.
+              <div className="border border-[#262626] bg-[#0E0E0E] p-4 font-mono text-xs text-[#888]">
+                Click any active Bokaro pass on the right for an instant scan test. Every check-in streams to Kafka <code className="text-[#C6F61E]">gate_entry_scans</code>.
               </div>
             )}
           </div>
 
-          {/* Live Scan Log */}
-          <div className="surface-card rounded-3xl p-6 space-y-4">
+          <div className="surface-card p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#111E17]">Recent Turnstile Scans</h2>
+              <h2 className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-white">
+                RECENT TURNSTILE SCANS
+              </h2>
               <button
                 onClick={loadLists}
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-800 hover:text-emerald-600 cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#C6F61E] hover:underline cursor-pointer"
               >
-                <RefreshCw className="h-3 w-3" /> Refresh
+                <RefreshCw className="h-3 w-3" /> REFRESH
               </button>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-[#E6EDE6] text-[#64786C]">
-                    <th className="py-2 pr-3 font-medium">Booking</th>
-                    <th className="py-2 pr-3 font-medium">Gate</th>
-                    <th className="py-2 pr-3 font-medium">Lane</th>
-                    <th className="py-2 pr-3 font-medium">Guests</th>
-                    <th className="py-2 pr-3 font-medium">Status</th>
-                    <th className="py-2 font-medium text-right">Latency</th>
+                  <tr className="border-b border-[#262626] text-[10px] uppercase tracking-wider text-[#777]">
+                    <th className="py-2 pr-3">ID</th>
+                    <th className="py-2 pr-3">GATE</th>
+                    <th className="py-2 pr-3">LANE</th>
+                    <th className="py-2 pr-3">GUESTS</th>
+                    <th className="py-2 pr-3">STATUS</th>
+                    <th className="py-2 text-right">MS</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF2EE]">
+                <tbody className="divide-y divide-[#1F1F1F]">
                   {scans.slice(0, 10).map((s) => (
-                    <tr key={s.scan_id} className="hover:bg-[#F9FBF9]">
-                      <td className="py-2.5 pr-3 font-mono font-medium text-[#111E17]">{s.booking_id}</td>
-                      <td className="py-2.5 pr-3 text-[#4A5E52]">{s.gate_id}</td>
-                      <td className="py-2.5 pr-3 font-mono text-[11px] text-[#4A5E52]">{s.lane_type}</td>
-                      <td className="py-2.5 pr-3 font-mono">{s.visitor_count}</td>
+                    <tr key={s.scan_id} className="hover:bg-[#191919]">
+                      <td className="py-2.5 pr-3 font-bold text-white">{s.booking_id}</td>
+                      <td className="py-2.5 pr-3 text-[#A3A3A3]">{s.gate_id}</td>
+                      <td className="py-2.5 pr-3 text-[#888]">{s.lane_type}</td>
+                      <td className="py-2.5 pr-3 text-white">{s.visitor_count}</td>
                       <td className="py-2.5 pr-3">
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`px-1.5 py-0.5 text-[10px] font-bold ${
                             s.status === 'GRANTED'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-[#C6F61E] text-[#0E0E0E]'
                               : s.status === 'DUPLICATE'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-rose-100 text-rose-800'
+                                ? 'bg-amber-400 text-[#0E0E0E]'
+                                : 'bg-rose-500 text-white'
                           }`}
                         >
                           {s.status}
                         </span>
                       </td>
-                      <td className="py-2.5 font-mono text-right text-[#64786C]">{s.scan_duration_ms}ms</td>
+                      <td className="py-2.5 text-right text-[#888]">{s.scan_duration_ms}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -240,52 +240,51 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
           </div>
         </div>
 
-        {/* Quick-Pick Active Passes */}
-        <div className="lg:col-span-5 surface-card rounded-3xl p-6 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-5 surface-card p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#262626] pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#111E17]">Active Passes Ready to Scan</h2>
-              <p className="text-xs text-[#5A6E62]">One-click test check-in</p>
+              <h2 className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-white">ACTIVE PASSES</h2>
+              <p className="font-mono text-[10px] text-[#777] mt-0.5">One-click gate check-in</p>
             </div>
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-800">
-              {pendingBookings.length} open
+            <span className="bg-[#C6F61E] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0E0E0E]">
+              {pendingBookings.length} OPEN
             </span>
           </div>
 
-          <div className="space-y-2.5 max-h-[520px] overflow-y-auto slim-scroll pr-1">
+          <div className="space-y-2 max-h-[540px] overflow-y-auto slim-scroll pr-1">
             {bookings.slice(0, 12).map((b) => {
               const checked = b.status === 'CHECKED_IN';
               return (
                 <div
                   key={b.booking_id}
-                  className="rounded-2xl border border-[#E2E8E2] bg-[#FAFBF9] p-3.5 flex items-center justify-between gap-3"
+                  className="border border-[#262626] bg-[#0E0E0E] p-3.5 flex items-center justify-between gap-3"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 font-mono">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#111E17]">{b.booking_id}</span>
+                      <span className="text-xs font-bold text-white">{b.booking_id}</span>
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                          checked ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-800'
+                        className={`px-1.5 py-0.5 text-[9px] font-bold ${
+                          checked ? 'bg-[#2B2B2B] text-[#9A9A9A]' : 'bg-[#C6F61E]/20 text-[#C6F61E]'
                         }`}
                       >
                         {b.status}
                       </span>
                     </div>
-                    <p className="text-xs font-medium text-[#2E3F35] truncate mt-0.5">{b.visitor_name}</p>
-                    <p className="text-[11px] text-[#64786C] flex items-center gap-1 mt-0.5">
-                      <Clock className="h-3 w-3" /> {b.entry_slot} · {b.visitor_count} guests · {b.park_zone}
+                    <p className="text-xs text-[#D4D4D4] truncate mt-1">{b.visitor_name}</p>
+                    <p className="text-[10px] text-[#777] flex items-center gap-1 mt-0.5">
+                      <Clock className="h-3 w-3" /> {b.entry_slot} · {b.park_zone} · ₹{b.total_amount}
                     </p>
                   </div>
 
                   <button
                     onClick={() => handleScan(b.booking_id)}
-                    className={`shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`shrink-0 px-3 py-2 font-mono text-[10px] font-bold uppercase cursor-pointer ${
                       checked
-                        ? 'border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                        : 'bg-[#111E17] text-white hover:bg-[#0E7C4F]'
+                        ? 'border border-amber-400/50 text-amber-300 hover:bg-amber-400/10'
+                        : 'bg-[#C6F61E] text-[#0E0E0E] hover:bg-[#D7FF47]'
                     }`}
                   >
-                    {checked ? 'Re-scan' : 'Scan'}
+                    {checked ? 'RE-SCAN' : 'SCAN'}
                   </button>
                 </div>
               );

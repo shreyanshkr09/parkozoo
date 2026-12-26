@@ -29,7 +29,7 @@ app.get('/api/parks', (_req, res) => {
 
 // Smart entry time slots for a zone/date
 app.get('/api/slots', (req, res) => {
-  const zoneId = String(req.query.zone || 'safari') as ParkZoneId;
+  const zoneId = String(req.query.zone || 'jn-zoo') as ParkZoneId;
   const date = req.query.date ? String(req.query.date) : undefined;
   res.json({ slots: store.getSlots(zoneId, date) });
 });
@@ -62,12 +62,15 @@ app.post('/api/bookings', (req, res) => {
     const booking = store.createBooking({
       visitor_name: String(req.body.visitor_name || ''),
       visitor_email: String(req.body.visitor_email || ''),
-      park_zone: (req.body.park_zone || 'safari') as ParkZoneId,
+      park_zone: (req.body.park_zone || 'jn-zoo') as ParkZoneId,
       booking_date: req.body.booking_date ? String(req.body.booking_date) : undefined,
       entry_slot: String(req.body.entry_slot || '10:00-11:00'),
       adult_count: Number(req.body.adult_count ?? 1),
       child_count: Number(req.body.child_count ?? 0),
       senior_count: Number(req.body.senior_count ?? 0),
+      selected_rides: Array.isArray(req.body.selected_rides)
+        ? req.body.selected_rides.map(String)
+        : [],
       fast_lane: Boolean(req.body.fast_lane),
       gate_id: req.body.gate_id ? (String(req.body.gate_id) as GateId) : undefined,
     });
@@ -80,7 +83,7 @@ app.post('/api/bookings', (req, res) => {
 // Gate QR Scanner
 app.post('/api/gate/scan', (req, res) => {
   const code = String(req.body.code || '');
-  const gateId = (req.body.gate_id || 'east-express') as GateId;
+  const gateId = (req.body.gate_id || 'citypark-north') as GateId;
   if (!code.trim()) {
     res.status(400).json({ error: 'QR code or Booking ID is required' });
     return;

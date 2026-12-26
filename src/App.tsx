@@ -14,7 +14,7 @@ export default function App() {
   const [zones, setZones] = useState<ParkZone[]>([]);
   const [gates, setGates] = useState<GateInfo[]>([]);
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
-  const [bookingZone, setBookingZone] = useState<ParkZoneId>('safari');
+  const [bookingZone, setBookingZone] = useState<ParkZoneId>('jn-zoo');
   const [error, setError] = useState<string | null>(null);
 
   const refreshMetrics = useCallback(async () => {
@@ -56,7 +56,7 @@ export default function App() {
     (metrics?.kpis.unsyncedEvents ?? 0) + (metrics?.kpis.unsyncedS3Files ?? 0);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[#0E0E0E] text-[#F4F4F2]">
       <Navbar
         activeTab={activeTab}
         onSelect={handleSelectTab}
@@ -64,10 +64,10 @@ export default function App() {
         avgWaitMin={metrics?.kpis.avgWaitMin ?? 5.5}
       />
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+      <main className="flex-1 mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12">
         {error && (
-          <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-            API connection notice: {error}. Make sure the backend server is running (<code className="font-mono">npm run dev</code>).
+          <div className="mt-6 border border-rose-500/40 bg-rose-500/10 px-4 py-3 font-mono text-xs text-rose-300">
+            API connection error: {error}
           </div>
         )}
 
@@ -102,13 +102,13 @@ export default function App() {
         {activeTab === 'contribute' && <ContributePage />}
       </main>
 
-      <footer className="border-t border-[#DCE4DC] bg-white/60 py-6 text-center text-xs text-[#5A6E62] no-print">
-        <div className="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <footer className="border-t border-[#242424] bg-[#0B0B0B] py-6 no-print">
+        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#777]">
           <span>
-            <strong className="text-[#111E17]">GateFlow</strong> — Queue-less Zoo &amp; Park Entry built for Social Winter of Code (SWoC)
+            <strong className="text-white">GATEFLOW</strong> · BOKARO STEEL CITY, JHARKHAND · SWOC
           </span>
-          <span className="font-mono text-[11px]">
-            OLake · Apache Kafka · S3/MinIO · Apache Iceberg &amp; Parquet
+          <span>
+            OLAKE · KAFKA · S3/MINIO · <span className="text-[#C6F61E]">ICEBERG &amp; PARQUET</span>
           </span>
         </div>
       </footer>

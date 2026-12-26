@@ -10,7 +10,6 @@ import type {
   KafkaEventEnvelope,
   LakehouseState,
   ParkZoneId,
-  QueueTelemetryRecord,
   RebalanceRecommendation,
   S3BatchFile,
   SyncLogEntry,
@@ -21,6 +20,7 @@ import {
   GATES,
   GATE_ZONE_DEFAULT,
   PARK_ZONES,
+  RIDE_CATALOG,
   SAMPLE_VISITOR_NAMES,
   TIME_SLOTS_TEMPLATE,
   generateSeedHistoricalFootfall,
@@ -86,7 +86,7 @@ function addSyncLog(
 function buildInitialState(): LakehouseState {
   const today = todayIso();
   const state: LakehouseState = {
-    version: 1,
+    version: 2,
     writerMode: 'ICEBERG',
     autoSyncEnabled: true,
     lastSyncAt: null,
@@ -103,22 +103,22 @@ function buildInitialState(): LakehouseState {
     kafkaLog: [],
     s3Files: [
       {
-        key: 'incoming/historical_footfall/footfall_2026-12-19_25.parquet',
+        key: 'incoming/historical_footfall/bokaro_2026-12-19_25.parquet',
         bucket: 'gateflow-raw',
         stream: 'historical_footfall',
         format: 'PARQUET',
         rows: 28,
-        sizeBytes: 42810,
+        sizeBytes: 44120,
         uploadedAt: new Date(Date.now() - 1000 * 60 * 95).toISOString(),
         synced: true,
       },
       {
-        key: 'incoming/weather_context/weather_2026-12-26.json',
+        key: 'incoming/weather_context/bokaro_weather_2026-12-26.json',
         bucket: 'gateflow-raw',
         stream: 'weather_context',
         format: 'JSON',
         rows: 24,
-        sizeBytes: 6420,
+        sizeBytes: 6180,
         uploadedAt: new Date(Date.now() - 1000 * 60 * 40).toISOString(),
         synced: true,
       },
@@ -131,50 +131,55 @@ function buildInitialState(): LakehouseState {
     syncLogs: [],
   };
 
-  // Seed realistic bookings spread across zones, slots & gates
   const seededConfigs: Array<{
     zone: ParkZoneId;
     slot: string;
     adults: number;
     children: number;
     seniors: number;
+    rides: string[];
     fast: boolean;
     checkedIn: boolean;
     gate: GateId;
   }> = [
-    { zone: 'safari', slot: '09:00-10:00', adults: 2, children: 2, seniors: 0, fast: true, checkedIn: true, gate: 'east-express' },
-    { zone: 'safari', slot: '10:00-11:00', adults: 3, children: 1, seniors: 1, fast: false, checkedIn: true, gate: 'north-main' },
-    { zone: 'safari', slot: '10:00-11:00', adults: 2, children: 0, seniors: 0, fast: true, checkedIn: false, gate: 'east-express' },
-    { zone: 'aquadome', slot: '10:00-11:00', adults: 2, children: 3, seniors: 0, fast: false, checkedIn: true, gate: 'north-main' },
-    { zone: 'aquadome', slot: '11:00-12:00', adults: 4, children: 2, seniors: 0, fast: false, checkedIn: false, gate: 'north-main' },
-    { zone: 'botanical', slot: '11:00-12:00', adults: 2, children: 1, seniors: 2, fast: false, checkedIn: true, gate: 'south-family' },
-    { zone: 'nocturnal', slot: '13:00-14:00', adults: 2, children: 0, seniors: 0, fast: true, checkedIn: false, gate: 'west-safari' },
-    { zone: 'safari', slot: '11:00-12:00', adults: 2, children: 2, seniors: 0, fast: false, checkedIn: false, gate: 'east-express' },
-    { zone: 'aquadome', slot: '12:00-13:00', adults: 3, children: 2, seniors: 1, fast: true, checkedIn: false, gate: 'south-family' },
-    { zone: 'botanical', slot: '14:00-15:00', adults: 2, children: 2, seniors: 0, fast: false, checkedIn: false, gate: 'south-family' },
-    { zone: 'nocturnal', slot: '15:00-16:00', adults: 2, children: 1, seniors: 0, fast: false, checkedIn: false, gate: 'west-safari' },
-    { zone: 'safari', slot: '14:00-15:00', adults: 4, children: 0, seniors: 0, fast: true, checkedIn: false, gate: 'east-express' },
-    { zone: 'aquadome', slot: '11:00-12:00', adults: 2, children: 1, seniors: 0, fast: false, checkedIn: false, gate: 'north-main' },
-    { zone: 'botanical', slot: '09:00-10:00', adults: 2, children: 0, seniors: 2, fast: false, checkedIn: true, gate: 'south-family' },
-    { zone: 'safari', slot: '10:00-11:00', adults: 2, children: 2, seniors: 0, fast: false, checkedIn: true, gate: 'north-main' },
-    { zone: 'aquadome', slot: '13:00-14:00', adults: 2, children: 2, seniors: 0, fast: false, checkedIn: false, gate: 'north-main' },
-    { zone: 'nocturnal', slot: '12:00-13:00', adults: 3, children: 0, seniors: 0, fast: false, checkedIn: false, gate: 'west-safari' },
-    { zone: 'safari', slot: '15:00-16:00', adults: 2, children: 1, seniors: 1, fast: false, checkedIn: false, gate: 'east-express' },
+    { zone: 'jn-zoo', slot: '09:00-10:00', adults: 2, children: 2, seniors: 0, rides: ['boat-riding', 'toy-train'], fast: true, checkedIn: true, gate: 'sector4-main' },
+    { zone: 'jn-zoo', slot: '10:00-11:00', adults: 3, children: 1, seniors: 1, rides: ['toy-train'], fast: false, checkedIn: true, gate: 'sector4-main' },
+    { zone: 'city-park', slot: '10:00-11:00', adults: 2, children: 0, seniors: 0, rides: ['boat-riding', 'bull-ride'], fast: true, checkedIn: false, gate: 'citypark-north' },
+    { zone: 'city-park', slot: '11:00-12:00', adults: 2, children: 2, seniors: 0, rides: ['rope-ascending', 'boat-riding'], fast: false, checkedIn: true, gate: 'citypark-north' },
+    { zone: 'garga-dam', slot: '11:00-12:00', adults: 4, children: 1, seniors: 0, rides: ['boat-riding'], fast: false, checkedIn: false, gate: 'garga-south' },
+    { zone: 'sec11-park', slot: '11:00-12:00', adults: 2, children: 1, seniors: 2, rides: ['bull-ride', 'rope-ascending'], fast: false, checkedIn: true, gate: 'east-qr-express' },
+    { zone: 'jn-zoo', slot: '13:00-14:00', adults: 2, children: 0, seniors: 0, rides: ['boat-riding', 'bull-ride'], fast: true, checkedIn: false, gate: 'sector4-main' },
+    { zone: 'city-park', slot: '12:00-13:00', adults: 2, children: 2, seniors: 0, rides: ['boat-riding'], fast: false, checkedIn: false, gate: 'citypark-north' },
+    { zone: 'garga-dam', slot: '14:00-15:00', adults: 3, children: 2, seniors: 1, rides: ['rope-ascending'], fast: true, checkedIn: false, gate: 'garga-south' },
+    { zone: 'sec11-park', slot: '14:00-15:00', adults: 2, children: 2, seniors: 0, rides: ['bull-ride'], fast: false, checkedIn: false, gate: 'east-qr-express' },
+    { zone: 'jn-zoo', slot: '15:00-16:00', adults: 2, children: 1, seniors: 0, rides: ['toy-train', 'boat-riding'], fast: false, checkedIn: false, gate: 'sector4-main' },
+    { zone: 'city-park', slot: '15:00-16:00', adults: 4, children: 0, seniors: 0, rides: ['rope-ascending', 'bull-ride'], fast: true, checkedIn: false, gate: 'citypark-north' },
+    { zone: 'jn-zoo', slot: '10:00-11:00', adults: 2, children: 2, seniors: 0, rides: ['boat-riding'], fast: false, checkedIn: true, gate: 'sector4-main' },
+    { zone: 'sec11-park', slot: '09:00-10:00', adults: 2, children: 0, seniors: 2, rides: ['rope-ascending'], fast: false, checkedIn: true, gate: 'east-qr-express' },
+    { zone: 'garga-dam', slot: '13:00-14:00', adults: 2, children: 2, seniors: 0, rides: ['boat-riding', 'rope-ascending'], fast: false, checkedIn: false, gate: 'garga-south' },
+    { zone: 'city-park', slot: '13:00-14:00', adults: 3, children: 1, seniors: 0, rides: ['bull-ride'], fast: false, checkedIn: false, gate: 'citypark-north' },
   ];
 
   seededConfigs.forEach((cfg, idx) => {
     const zone = PARK_ZONES.find((z) => z.id === cfg.zone)!;
     const visitors = cfg.adults + cfg.children + cfg.seniors;
+    const ridesPerGuest = cfg.rides.reduce(
+      (sum, rid) => sum + (RIDE_CATALOG[rid as keyof typeof RIDE_CATALOG]?.pricePerGuest ?? 0),
+      0
+    );
+    const ridesAmount = ridesPerGuest * visitors;
     const total =
       cfg.adults * zone.basePriceAdult +
       cfg.children * zone.basePriceChild +
       cfg.seniors * zone.basePriceSenior +
+      ridesAmount +
       (cfg.fast ? visitors * zone.fastLaneFee : 0);
-    const id = `GF-${String(1041 + idx)}`;
+
+    const id = `BK-${String(2041 + idx)}`;
     const qr = `GATEFLOW|${id}|${cfg.zone}|${cfg.gate}|${cfg.slot}`;
     const createdAt = new Date(Date.now() - (seededConfigs.length - idx) * 60000 * 7).toISOString();
-    const waitMin = cfg.fast ? 2 : cfg.gate === 'north-main' ? 9 : 4;
-    const savedMin = cfg.gate === 'north-main' ? 24 : 19;
+    const waitMin = cfg.fast ? 2 : cfg.gate === 'sector4-main' ? 9 : 4;
+    const savedMin = cfg.gate === 'sector4-main' ? 25 : 18;
 
     const offset = pushKafkaEvent(state, 'ticket_bookings', id, {
       booking_id: id,
@@ -182,6 +187,8 @@ function buildInitialState(): LakehouseState {
       gate_id: cfg.gate,
       entry_slot: cfg.slot,
       visitor_count: visitors,
+      selected_rides: cfg.rides,
+      rides_amount: ridesAmount,
       total_amount: total,
       fast_lane: cfg.fast,
       status: cfg.checkedIn ? 'CHECKED_IN' : 'BOOKED',
@@ -191,7 +198,7 @@ function buildInitialState(): LakehouseState {
       booking_id: id,
       qr_code: qr,
       visitor_name: SAMPLE_VISITOR_NAMES[idx % SAMPLE_VISITOR_NAMES.length],
-      visitor_email: `${SAMPLE_VISITOR_NAMES[idx % SAMPLE_VISITOR_NAMES.length].toLowerCase().replace(/[^a-z]/g, '.')}@example.com`,
+      visitor_email: `${SAMPLE_VISITOR_NAMES[idx % SAMPLE_VISITOR_NAMES.length].toLowerCase().replace(/[^a-z]/g, '.')}@bokaro.in`,
       park_zone: cfg.zone,
       booking_date: today,
       entry_slot: cfg.slot,
@@ -199,6 +206,8 @@ function buildInitialState(): LakehouseState {
       adult_count: cfg.adults,
       child_count: cfg.children,
       senior_count: cfg.seniors,
+      selected_rides: cfg.rides,
+      rides_amount: ridesAmount,
       fast_lane: cfg.fast,
       visitor_count: visitors,
       total_amount: total,
@@ -230,7 +239,7 @@ function buildInitialState(): LakehouseState {
         park_zone: cfg.zone,
         lane_type: cfg.fast ? 'FAST_LANE' : 'QR_EXPRESS',
         visitor_count: visitors,
-        scan_duration_ms: cfg.fast ? 420 : 780 + (idx % 4) * 90,
+        scan_duration_ms: cfg.fast ? 410 : 760 + (idx % 4) * 85,
         status: 'GRANTED',
         scanned_at: booking.checked_in_at!,
         _kafka_offset: scanOffset,
@@ -238,12 +247,11 @@ function buildInitialState(): LakehouseState {
     }
   });
 
-  // Seed realistic queue telemetry across the 4 gates
   const baseLoads: Record<GateId, { queue: number; wait: number; tpm: number; load: number }> = {
-    'north-main': { queue: 42, wait: 11, tpm: 16, load: 78 },
-    'east-express': { queue: 11, wait: 3, tpm: 21, load: 34 },
-    'south-family': { queue: 19, wait: 5, tpm: 13, load: 49 },
-    'west-safari': { queue: 14, wait: 4, tpm: 12, load: 41 },
+    'sector4-main': { queue: 44, wait: 11, tpm: 16, load: 79 },
+    'citypark-north': { queue: 12, wait: 3, tpm: 20, load: 36 },
+    'garga-south': { queue: 17, wait: 5, tpm: 13, load: 47 },
+    'east-qr-express': { queue: 10, wait: 3, tpm: 15, load: 31 },
   };
 
   for (let step = 8; step >= 0; step--) {
@@ -276,7 +284,6 @@ function buildInitialState(): LakehouseState {
     }
   }
 
-  // Run initial OLake snapshot commit so warehouse/ has real Parquet + Iceberg metadata immediately
   runOlakeSyncOnState(state, 'ICEBERG', true);
   return state;
 }
@@ -297,7 +304,7 @@ function runOlakeSyncOnState(
   const s3RowsAdded = pendingS3.reduce((s, f) => s + f.rows, 0);
   const recordsAdded = pendingBookings + pendingScans + pendingTel + s3RowsAdded;
 
-  addSyncLog(state, 'INFO', 'CHECK', `Checking Kafka broker (kafka:9092) and S3 bucket (s3://gateflow-raw)`);
+  addSyncLog(state, 'INFO', 'CHECK', `Checking Kafka broker (kafka:9092) & Bokaro S3 bucket (s3://gateflow-raw)`);
   addSyncLog(
     state,
     'INFO',
@@ -373,7 +380,7 @@ function runOlakeSyncOnState(
     },
     parquet_files: parquetFiles,
     metadata_path: metadataPath,
-    sync_duration_ms: Math.max(18, Math.round(performance.now() - start + 24)),
+    sync_duration_ms: Math.max(18, Math.round(performance.now() - start + 22)),
   };
 
   state.snapshots.unshift(snapshot);
@@ -399,7 +406,14 @@ class GateFlowStore {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     if (fs.existsSync(STORE_PATH)) {
       try {
-        this.state = JSON.parse(fs.readFileSync(STORE_PATH, 'utf-8')) as LakehouseState;
+        const parsed = JSON.parse(fs.readFileSync(STORE_PATH, 'utf-8')) as LakehouseState;
+        // Automatically migrate old schema v1 store to Bokaro v2 seed
+        if (parsed.version !== 2) {
+          this.state = buildInitialState();
+          this.persist();
+        } else {
+          this.state = parsed;
+        }
       } catch {
         this.state = buildInitialState();
         this.persist();
@@ -475,13 +489,12 @@ class GateFlowStore {
         (b) => b.park_zone === zoneId && b.entry_slot === tpl.id && b.booking_date === targetDate
       );
       const bookedVisitors = slotBookings.reduce((s, b) => s + b.visitor_count, 0);
-      // Add realistic background demand curve (morning peak 10-12)
       const peakDemandFactor =
         tpl.startHour === 10 ? 0.68 :
-        tpl.startHour === 11 ? 0.74 :
+        tpl.startHour === 11 ? 0.76 :
         tpl.startHour === 12 ? 0.52 :
         tpl.startHour === 13 ? 0.36 :
-        tpl.startHour === 9 ? 0.44 :
+        tpl.startHour === 9 ? 0.42 :
         tpl.startHour === 14 ? 0.34 : 0.24;
 
       const totalBooked = Math.min(
@@ -526,7 +539,7 @@ class GateFlowStore {
           id: `rec-${busiest.gate_id}-${lightest.gate_id}`,
           severity: busiest.load_pct >= 80 ? 'CRITICAL' : 'WARNING',
           title: `Route arrivals from ${busiest.shortName} → ${lightest.shortName}`,
-          description: `${busiest.shortName} is at ${busiest.load_pct}% load (${busiest.est_wait_minutes} min wait, ${busiest.queue_length} queued). Diverting QR passes to ${lightest.shortName} (${lightest.load_pct}% load) clears congestion immediately.`,
+          description: `${busiest.shortName} is at ${busiest.load_pct}% load (${busiest.est_wait_minutes} min wait, ${busiest.queue_length} queued). Diverting QR passes to ${lightest.shortName} (${lightest.load_pct}% load) clears the weekend line.`,
           fromGate: busiest.gate_id,
           toGate: lightest.gate_id,
           estimatedSavingsMin: gap,
@@ -545,8 +558,8 @@ class GateFlowStore {
       recs.push({
         id: `rec-${secondBusy.gate_id}-${secondLight.gate_id}`,
         severity: 'INFO',
-        title: `Open extra QR lane at ${secondBusy.shortName}`,
-        description: `OLake telemetry shows ${secondBusy.shortName} averaging ${secondBusy.throughput_per_min} visitors/min. Shifting 1 cash desk to QR Express increases throughput by ~32%.`,
+        title: `Shift 1 cash desk to QR at ${secondBusy.shortName}`,
+        description: `OLake telemetry shows ${secondBusy.shortName} averaging ${secondBusy.throughput_per_min} visitors/min. Opening an extra QR Express lane boosts entry speed by ~32%.`,
         fromGate: secondBusy.gate_id,
         toGate: secondLight.gate_id,
         estimatedSavingsMin: Math.max(3, Math.round((secondBusy.est_wait_minutes - secondLight.est_wait_minutes) / 2)),
@@ -557,10 +570,10 @@ class GateFlowStore {
       recs.push({
         id: 'rec-balanced',
         severity: 'INFO',
-        title: 'All gates flowing smoothly',
-        description: 'Queue load is evenly balanced across North, East, South, and West gates. Continue express QR routing.',
-        fromGate: 'north-main',
-        toGate: 'east-express',
+        title: 'All Bokaro gates flowing smoothly',
+        description: 'Queue load is balanced across Sector 4 Zoo, City Park, Garga Dam, and East QR Express.',
+        fromGate: 'sector4-main',
+        toGate: 'east-qr-express',
         estimatedSavingsMin: 0,
       });
     }
@@ -577,6 +590,7 @@ class GateFlowStore {
     adult_count: number;
     child_count: number;
     senior_count: number;
+    selected_rides?: string[];
     fast_lane: boolean;
     gate_id?: GateId;
   }): BookingRecord {
@@ -591,18 +605,26 @@ class GateFlowStore {
     const seniorCount = clamp(Number(input.senior_count) || 0, 0, 20);
     const visitorCount = Math.max(1, adultCount + childCount + seniorCount);
 
-    const subtotal =
+    const allowedRideIds = new Set(zone.rides.map((r) => r.id));
+    const selectedRides = (input.selected_rides ?? []).filter((rid) =>
+      allowedRideIds.has(rid as keyof typeof RIDE_CATALOG)
+    );
+    const ridesPerGuest = selectedRides.reduce(
+      (sum, rid) => sum + (RIDE_CATALOG[rid as keyof typeof RIDE_CATALOG]?.pricePerGuest ?? 0),
+      0
+    );
+    const ridesAmount = ridesPerGuest * visitorCount;
+
+    const entrySubtotal =
       adultCount * zone.basePriceAdult +
       childCount * zone.basePriceChild +
       seniorCount * zone.basePriceSenior;
-    const discounted = subtotal * (1 - slotInfo.discountPct / 100);
-    const total = Number(
-      (discounted + (input.fast_lane ? visitorCount * zone.fastLaneFee : 0)).toFixed(2)
-    );
+    const discountedEntry = Math.round(entrySubtotal * (1 - slotInfo.discountPct / 100));
+    const total = discountedEntry + ridesAmount + (input.fast_lane ? visitorCount * zone.fastLaneFee : 0);
 
     const estWait = input.fast_lane ? 1 : slotInfo.estWaitMinutes;
     const saved = Math.max(8, slotInfo.walkinWaitMinutes - estWait);
-    const bookingId = randId('GF', 6);
+    const bookingId = randId('BK', 6);
     const qrCode = `GATEFLOW|${bookingId}|${zone.id}|${assignedGate}|${slotInfo.id}`;
 
     const offset = pushKafkaEvent(this.state, 'ticket_bookings', bookingId, {
@@ -611,6 +633,8 @@ class GateFlowStore {
       gate_id: assignedGate,
       entry_slot: slotInfo.id,
       visitor_count: visitorCount,
+      selected_rides: selectedRides,
+      rides_amount: ridesAmount,
       total_amount: total,
       fast_lane: input.fast_lane,
       status: 'BOOKED',
@@ -620,7 +644,7 @@ class GateFlowStore {
       booking_id: bookingId,
       qr_code: qrCode,
       visitor_name: input.visitor_name.trim() || 'Guest Visitor',
-      visitor_email: input.visitor_email.trim() || 'guest@gateflow.local',
+      visitor_email: input.visitor_email.trim() || 'guest@gateflow.in',
       park_zone: zone.id,
       booking_date: date,
       entry_slot: slotInfo.id,
@@ -628,6 +652,8 @@ class GateFlowStore {
       adult_count: adultCount,
       child_count: childCount,
       senior_count: seniorCount,
+      selected_rides: selectedRides,
+      rides_amount: ridesAmount,
       fast_lane: Boolean(input.fast_lane),
       visitor_count: visitorCount,
       total_amount: total,
@@ -660,10 +686,10 @@ class GateFlowStore {
 
     const scanId = randId('SCN', 6);
     let status: GateScanRecord['status'] = 'INVALID';
-    let message = 'Ticket code not found in active GateFlow registry.';
+    let message = 'Ticket code not found in active Bokaro GateFlow registry.';
     let visitorCount = 0;
     let laneType: GateScanRecord['lane_type'] = 'QR_EXPRESS';
-    let zone: ParkZoneId = 'safari';
+    let zone: ParkZoneId = 'jn-zoo';
 
     if (booking) {
       zone = booking.park_zone;
@@ -676,9 +702,12 @@ class GateFlowStore {
         status = 'GRANTED';
         booking.status = 'CHECKED_IN';
         booking.checked_in_at = new Date().toISOString();
-        message = `Gate opened! Welcome ${booking.visitor_name} (${booking.visitor_count} visitor${booking.visitor_count > 1 ? 's' : ''}) — cleared in under 1 second.`;
+        const rideNote =
+          booking.selected_rides?.length > 0
+            ? ` Rides unlocked: ${booking.selected_rides.join(', ')}.`
+            : '';
+        message = `Gate opened! Welcome ${booking.visitor_name} (${booking.visitor_count} guest${booking.visitor_count > 1 ? 's' : ''}).${rideNote}`;
 
-        // Emit booking upsert status update to Kafka (demonstrates OLake dedup upsert!)
         pushKafkaEvent(this.state, 'ticket_bookings', booking.booking_id, {
           booking_id: booking.booking_id,
           park_zone: booking.park_zone,
@@ -705,7 +734,7 @@ class GateFlowStore {
       park_zone: zone,
       lane_type: laneType,
       visitor_count: visitorCount,
-      scan_duration_ms: status === 'GRANTED' ? (laneType === 'FAST_LANE' ? 380 : 690) : 1120,
+      scan_duration_ms: status === 'GRANTED' ? (laneType === 'FAST_LANE' ? 370 : 680) : 1080,
       status,
       scanned_at: new Date().toISOString(),
       _kafka_offset: offset,
@@ -713,7 +742,6 @@ class GateFlowStore {
 
     this.state.scans.unshift(scan);
 
-    // Update telemetry for that gate
     const gateMetrics = this.getGateMetrics().find((m) => m.gate_id === input.gate_id);
     if (gateMetrics && status === 'GRANTED') {
       const nextQueue = Math.max(2, gateMetrics.queue_length - Math.min(3, visitorCount));
@@ -754,10 +782,9 @@ class GateFlowStore {
     let telemetryPings = 0;
 
     if (intensity === 'rebalance') {
-      // Smooth queues across all gates
       for (const gate of GATES) {
         const q = 8 + Math.floor(Math.random() * 10);
-        const load = 28 + Math.floor(Math.random() * 16);
+        const load = 28 + Math.floor(Math.random() * 15);
         const wait = Math.max(2, Math.round(q / 4));
         const tid = randId('TEL', 5);
         const offset = pushKafkaEvent(this.state, 'queue_telemetry', gate.id, {
@@ -790,15 +817,17 @@ class GateFlowStore {
       const zone = PARK_ZONES[Math.floor(Math.random() * PARK_ZONES.length)];
       const slot = TIME_SLOTS_TEMPLATE[1 + Math.floor(Math.random() * 3)].id;
       const gateId: GateId =
-        intensity === 'rush' && i < 3 ? 'north-main' : this.getBestGateForZone(zone.id);
+        intensity === 'rush' && i < 3 ? 'sector4-main' : this.getBestGateForZone(zone.id);
+      const randomRide = zone.rides[Math.floor(Math.random() * zone.rides.length)]?.id;
       const created = this.createBooking({
         visitor_name: SAMPLE_VISITOR_NAMES[Math.floor(Math.random() * SAMPLE_VISITOR_NAMES.length)],
-        visitor_email: 'visitor@gateflow.local',
+        visitor_email: 'visitor@bokaro.in',
         park_zone: zone.id,
         entry_slot: slot,
         adult_count: 1 + Math.floor(Math.random() * 3),
         child_count: Math.floor(Math.random() * 2),
         senior_count: 0,
+        selected_rides: randomRide && Math.random() > 0.3 ? [randomRide] : [],
         fast_lane: Math.random() > 0.65,
         gate_id: gateId,
       });
@@ -810,12 +839,11 @@ class GateFlowStore {
       }
     }
 
-    // Push realistic rush-hour queue spikes
     for (const gate of GATES) {
       const prev = this.getGateMetrics().find((m) => m.gate_id === gate.id)!;
-      const delta = gate.id === 'north-main' ? 14 : Math.floor(Math.random() * 7) - 1;
+      const delta = gate.id === 'sector4-main' ? 14 : Math.floor(Math.random() * 7) - 1;
       const q = clamp(prev.queue_length + delta, 5, 95);
-      const load = clamp(prev.load_pct + (gate.id === 'north-main' ? 10 : delta), 20, 97);
+      const load = clamp(prev.load_pct + (gate.id === 'sector4-main' ? 10 : delta), 20, 97);
       const wait = Math.max(2, Math.round(q / 3.8));
       const tid = randId('TEL', 5);
       const offset = pushKafkaEvent(this.state, 'queue_telemetry', gate.id, {
@@ -851,9 +879,9 @@ class GateFlowStore {
     const format = input?.format ?? 'PARQUET';
     const rowCount = clamp(Number(input?.rows) || 12, 4, 100);
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    const fileKey = `incoming/historical_footfall/${input?.name || `footfall_batch_${stamp}`}.${format.toLowerCase()}`;
+    const fileKey = `incoming/historical_footfall/${input?.name || `bokaro_batch_${stamp}`}.${format.toLowerCase()}`;
 
-    const zones: ParkZoneId[] = ['safari', 'botanical', 'nocturnal', 'aquadome'];
+    const zones: ParkZoneId[] = ['jn-zoo', 'city-park', 'garga-dam', 'sec11-park'];
     for (let i = 0; i < Math.min(rowCount, 12); i++) {
       const z = zones[i % zones.length];
       this.state.historicalFootfall.unshift({
@@ -861,7 +889,7 @@ class GateFlowStore {
         visit_date: todayIso(),
         park_zone: z,
         day_type: i % 3 === 0 ? 'HOLIDAY' : 'WEEKEND',
-        visitor_total: 620 + Math.floor(Math.random() * 980),
+        visitor_total: 640 + Math.floor(Math.random() * 1020),
         avg_walkin_wait_min: 22 + Math.floor(Math.random() * 26),
         peak_hour: '11:00-12:00',
         source_file: `s3://gateflow-raw/${fileKey}`,
@@ -916,8 +944,11 @@ class GateFlowStore {
     const congestionReliefPct = Math.round(
       Math.max(12, ((avgWalkinWaitMin - avgWaitMin) / Math.max(1, avgWalkinWaitMin)) * 100)
     );
-    const totalRevenue = Number(
-      this.state.bookings.reduce((s, b) => s + b.total_amount, 0).toFixed(2)
+    const totalRevenue = Math.round(
+      this.state.bookings.reduce((s, b) => s + b.total_amount, 0)
+    );
+    const ridesRevenue = Math.round(
+      this.state.bookings.reduce((s, b) => s + (b.rides_amount ?? 0), 0)
     );
     const unsyncedKafka =
       this.state.kafkaOffsets.ticket_bookings - this.state.committedOffsets.ticket_bookings +
@@ -956,6 +987,7 @@ class GateFlowStore {
         totalCheckedIn,
         totalBookings: this.state.bookings.length,
         totalRevenue,
+        ridesRevenue,
         unsyncedEvents: unsyncedKafka,
         unsyncedS3Files: unsyncedS3,
       },

@@ -1,11 +1,21 @@
-export type ParkZoneId = 'safari' | 'botanical' | 'nocturnal' | 'aquadome';
-export type GateId = 'north-main' | 'east-express' | 'south-family' | 'west-safari';
+export type ParkZoneId = 'jn-zoo' | 'city-park' | 'garga-dam' | 'sec11-park';
+export type GateId = 'sector4-main' | 'citypark-north' | 'garga-south' | 'east-qr-express';
 export type WriterMode = 'ICEBERG' | 'PARQUET';
 export type TicketStatus = 'BOOKED' | 'CHECKED_IN' | 'EXPIRED';
 
+export interface RideOption {
+  id: 'bull-ride' | 'boat-riding' | 'rope-ascending' | 'toy-train';
+  name: string;
+  pricePerGuest: number;
+  durationLabel: string;
+  tagline: string;
+}
+
 export interface ParkZone {
   id: ParkZoneId;
+  category: 'ZOO' | 'PARK';
   name: string;
+  sector: string;
   tagline: string;
   description: string;
   capacityPerSlot: number;
@@ -15,6 +25,7 @@ export interface ParkZone {
   fastLaneFee: number;
   recommendedGate: GateId;
   highlights: string[];
+  rides: RideOption[];
   accentColor: string;
 }
 
@@ -57,6 +68,8 @@ export interface BookingRecord {
   adult_count: number;
   child_count: number;
   senior_count: number;
+  selected_rides: string[];
+  rides_amount: number;
   fast_lane: boolean;
   visitor_count: number;
   total_amount: number;
