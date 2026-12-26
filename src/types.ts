@@ -77,7 +77,7 @@ export interface BookingRecord {
   total_amount: number;
   est_wait_minutes: number;
   time_saved_minutes: number;
-  status: 'BOOKED' | 'CHECKED_IN' | 'EXPIRED';
+  status: 'BOOKED' | 'CHECKED_IN' | 'CANCELLED' | 'EXPIRED';
   created_at: string;
   checked_in_at: string | null;
   _kafka_offset: number;

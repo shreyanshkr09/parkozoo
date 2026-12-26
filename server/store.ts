@@ -27,6 +27,7 @@ import {
   todayIso,
 } from './seedData.js';
 import { materializeWarehouseSnapshot } from './parquetWriter.js';
+import { HttpError } from './validation.js';
 
 const DATA_DIR = path.resolve(process.cwd(), 'server', 'data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
@@ -486,7 +487,11 @@ class GateFlowStore {
 
     return TIME_SLOTS_TEMPLATE.map((tpl) => {
       const slotBookings = this.state.bookings.filter(
-        (b) => b.park_zone === zoneId && b.entry_slot === tpl.id && b.booking_date === targetDate
+        (b) =>
+          b.park_zone === zoneId &&
+          b.entry_slot === tpl.id &&
+          b.booking_date === targetDate &&
+          b.status !== 'CANCELLED'
       );
       const bookedVisitors = slotBookings.reduce((s, b) => s + b.visitor_count, 0);
       const peakDemandFactor =
@@ -605,6 +610,19 @@ class GateFlowStore {
     const seniorCount = clamp(Number(input.senior_count) || 0, 0, 20);
     const visitorCount = Math.max(1, adultCount + childCount + seniorCount);
 
+    // Overbooking capacity guard
+    const remaining = slotInfo.capacity - slotInfo.booked;
+    if (visitorCount > remaining) {
+      const alt = [...slots]
+        .filter((s) => s.id !== slotInfo.id && s.capacity - s.booked >= visitorCount)
+        .sort((a, b) => a.loadPct - b.loadPct)[0];
+      throw new HttpError(
+        409,
+        `Slot ${slotInfo.label} only has ${Math.max(0, remaining)} spot(s) left for ${visitorCount} guest(s).`,
+        { suggested_slot: alt?.id ?? null, suggested_label: alt?.label ?? null }
+      );
+    }
+
     const allowedRideIds = new Set(zone.rides.map((r) => r.id));
     const selectedRides = (input.selected_rides ?? []).filter((rid) =>
       allowedRideIds.has(rid as keyof typeof RIDE_CATALOG)
@@ -698,6 +716,9 @@ class GateFlowStore {
       if (booking.status === 'CHECKED_IN') {
         status = 'DUPLICATE';
         message = `Pass ${booking.booking_id} was already scanned at ${booking.checked_in_at?.slice(11, 19) ?? 'earlier'}.`;
+      } else if (booking.status === 'CANCELLED') {
+        status = 'INVALID';
+        message = `Pass ${booking.booking_id} was cancelled and is no longer valid for entry.`;
       } else {
         status = 'GRANTED';
         booking.status = 'CHECKED_IN';
@@ -929,10 +950,175 @@ class GateFlowStore {
     this.persist();
   }
 
+  searchBookings(filters: {
+    q?: string;
+    status?: string;
+    zone?: string;
+    limit?: number;
+  }): { bookings: BookingRecord[]; total: number } {
+    const q = (filters.q ?? '').trim().toLowerCase();
+    const status = (filters.status ?? '').trim().toUpperCase();
+    const zone = (filters.zone ?? '').trim().toLowerCase();
+    const limit = clamp(Number(filters.limit) || 40, 1, 200);
+
+    const matched = this.state.bookings.filter((b) => {
+      if (status && b.status !== status) return false;
+      if (zone && b.park_zone !== zone) return false;
+      if (q) {
+        const hay = `${b.booking_id} ${b.visitor_name} ${b.visitor_email} ${b.park_zone} ${b.gate_id}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    return { bookings: matched.slice(0, limit), total: matched.length };
+  }
+
+  rescheduleBooking(
+    bookingId: string,
+    input: { entry_slot: string; booking_date?: string }
+  ): BookingRecord {
+    const booking = this.state.bookings.find(
+      (b) => b.booking_id.toUpperCase() === bookingId.toUpperCase()
+    );
+    if (!booking) throw new HttpError(404, `Booking '${bookingId}' not found.`);
+    if (booking.status === 'CHECKED_IN') {
+      throw new HttpError(409, 'Checked-in passes cannot be rescheduled.');
+    }
+    if (booking.status === 'CANCELLED') {
+      throw new HttpError(409, 'Cancelled passes cannot be rescheduled.');
+    }
+
+    const nextDate = input.booking_date || booking.booking_date;
+    const slots = this.getSlots(booking.park_zone, nextDate);
+    const target = slots.find((s) => s.id === input.entry_slot);
+    if (!target) throw new HttpError(400, `Slot '${input.entry_slot}' is not available.`);
+
+    const remaining = target.capacity - target.booked + (target.id === booking.entry_slot && nextDate === booking.booking_date ? booking.visitor_count : 0);
+    if (booking.visitor_count > remaining) {
+      throw new HttpError(409, `Slot ${target.label} does not have enough capacity.`);
+    }
+
+    booking.entry_slot = target.id;
+    booking.booking_date = nextDate;
+    booking.gate_id = target.recommendedGate;
+    booking.est_wait_minutes = booking.fast_lane ? 1 : target.estWaitMinutes;
+    booking.qr_code = `GATEFLOW|${booking.booking_id}|${booking.park_zone}|${booking.gate_id}|${booking.entry_slot}`;
+    booking._kafka_offset = pushKafkaEvent(this.state, 'ticket_bookings', booking.booking_id, {
+      booking_id: booking.booking_id,
+      action: 'RESCHEDULED',
+      entry_slot: booking.entry_slot,
+      booking_date: booking.booking_date,
+      gate_id: booking.gate_id,
+      status: booking.status,
+    });
+
+    this.persist();
+    return booking;
+  }
+
+  cancelBooking(bookingId: string): { booking: BookingRecord; refund_amount: number } {
+    const booking = this.state.bookings.find(
+      (b) => b.booking_id.toUpperCase() === bookingId.toUpperCase()
+    );
+    if (!booking) throw new HttpError(404, `Booking '${bookingId}' not found.`);
+    if (booking.status === 'CHECKED_IN') {
+      throw new HttpError(409, 'Checked-in passes cannot be cancelled.');
+    }
+    if (booking.status === 'CANCELLED') {
+      throw new HttpError(409, 'Booking is already cancelled.');
+    }
+
+    booking.status = 'CANCELLED';
+    const refundAmount = Math.round(booking.total_amount * 0.9); // 10% processing retention
+    booking._kafka_offset = pushKafkaEvent(this.state, 'ticket_bookings', booking.booking_id, {
+      booking_id: booking.booking_id,
+      action: 'CANCELLED',
+      refund_amount: refundAmount,
+      status: 'CANCELLED',
+    });
+
+    this.persist();
+    return { booking, refund_amount: refundAmount };
+  }
+
+  ingestRawS3Rows(input: {
+    fileName: string;
+    format: 'CSV' | 'JSON';
+    rows: Record<string, unknown>[];
+  }): S3BatchFile {
+    const validZones = new Set<ParkZoneId>(['jn-zoo', 'city-park', 'garga-dam', 'sec11-park']);
+    const safeName = input.fileName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60) || 'raw_upload';
+    const fileKey = `incoming/historical_footfall/${safeName}.${input.format.toLowerCase()}`;
+    let inserted = 0;
+
+    for (const r of input.rows.slice(0, 200)) {
+      const zoneCandidate = String(r.park_zone ?? 'city-park').toLowerCase() as ParkZoneId;
+      const zone = validZones.has(zoneCandidate) ? zoneCandidate : 'city-park';
+      const dayTypeRaw = String(r.day_type ?? 'WEEKEND').toUpperCase();
+      const dayType =
+        dayTypeRaw === 'WEEKDAY' || dayTypeRaw === 'HOLIDAY' ? dayTypeRaw : 'WEEKEND';
+      const visitors = clamp(Number(r.visitor_total ?? 500) || 500, 1, 50000);
+      const waitMin = clamp(Number(r.avg_walkin_wait_min ?? 20) || 20, 1, 180);
+
+      this.state.historicalFootfall.unshift({
+        record_id: `HIST-${randId('UP', 5)}`,
+        visit_date: String(r.visit_date ?? todayIso()).slice(0, 10),
+        park_zone: zone,
+        day_type: dayType,
+        visitor_total: Math.round(visitors),
+        avg_walkin_wait_min: Math.round(waitMin),
+        peak_hour: String(r.peak_hour ?? '11:00-12:00'),
+        source_file: `s3://gateflow-raw/${fileKey}`,
+      });
+      inserted++;
+    }
+
+    const file: S3BatchFile = {
+      key: fileKey,
+      bucket: 'gateflow-raw',
+      stream: 'historical_footfall',
+      format: input.format,
+      rows: inserted,
+      sizeBytes: Math.max(128, JSON.stringify(input.rows).length),
+      uploadedAt: new Date().toISOString(),
+      synced: false,
+    };
+    this.state.s3Files.unshift(file);
+    addSyncLog(
+      this.state,
+      'INFO',
+      'DISCOVER',
+      `Ingested real ${input.format} file s3://${file.bucket}/${file.key} (${inserted} rows) awaiting OLake sync`
+    );
+    this.persist();
+    return file;
+  }
+
+  getSnapshotById(snapshotId: string): {
+    snapshot: IcebergSnapshot;
+    parent: IcebergSnapshot | null;
+    delta: Record<string, number>;
+  } {
+    const idx = this.state.snapshots.findIndex((s) => s.snapshot_id === snapshotId);
+    if (idx === -1) throw new HttpError(404, `Snapshot '${snapshotId}' not found.`);
+    const snapshot = this.state.snapshots[idx];
+    const parent = snapshot.parent_snapshot_id
+      ? this.state.snapshots.find((s) => s.snapshot_id === snapshot.parent_snapshot_id) ?? null
+      : null;
+
+    const delta: Record<string, number> = {};
+    for (const key of Object.keys(snapshot.summary)) {
+      delta[key] = (snapshot.summary[key] ?? 0) - (parent?.summary[key] ?? 0);
+    }
+    return { snapshot, parent, delta };
+  }
+
   getDashboardMetrics() {
     const gates = this.getGateMetrics();
-    const totalVisitorsBooked = this.state.bookings.reduce((s, b) => s + b.visitor_count, 0);
-    const totalCheckedIn = this.state.bookings
+    const activeBookings = this.state.bookings.filter((b) => b.status !== 'CANCELLED');
+    const totalVisitorsBooked = activeBookings.reduce((s, b) => s + b.visitor_count, 0);
+    const totalCheckedIn = activeBookings
       .filter((b) => b.status === 'CHECKED_IN')
       .reduce((s, b) => s + b.visitor_count, 0);
     const avgWaitMin = Number(
@@ -945,10 +1131,10 @@ class GateFlowStore {
       Math.max(12, ((avgWalkinWaitMin - avgWaitMin) / Math.max(1, avgWalkinWaitMin)) * 100)
     );
     const totalRevenue = Math.round(
-      this.state.bookings.reduce((s, b) => s + b.total_amount, 0)
+      activeBookings.reduce((s, b) => s + b.total_amount, 0)
     );
     const ridesRevenue = Math.round(
-      this.state.bookings.reduce((s, b) => s + (b.rides_amount ?? 0), 0)
+      activeBookings.reduce((s, b) => s + (b.rides_amount ?? 0), 0)
     );
     const unsyncedKafka =
       this.state.kafkaOffsets.ticket_bookings - this.state.committedOffsets.ticket_bookings +

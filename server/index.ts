@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,32 +6,97 @@ import { store } from './store.js';
 import { GATES, PARK_ZONES } from './seedData.js';
 import { PRESET_QUERIES, runLakehouseQuery } from './sqlEngine.js';
 import { getTableRows, rowsToCsv, rowsToParquetBuffer } from './parquetWriter.js';
-import type { GateId, ParkZoneId, WriterMode } from './types.js';
+import { probeConnectors } from './connectors.js';
+import {
+  HttpError,
+  parseCsvRows,
+  validateBookingInput,
+  validateGateId,
+  validateSlotId,
+  validateZoneQuery,
+} from './validation.js';
+import type { WriterMode } from './types.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
 
+// Security headers & core middleware
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
 
-// Health
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'gateflow-olake-api', timestamp: new Date().toISOString() });
+// Lightweight API request logger
+app.use('/api', (req, res, next) => {
+  const start = performance.now();
+  res.on('finish', () => {
+    const ms = Math.round(performance.now() - start);
+    if (process.env.NODE_ENV !== 'test') {
+      console.log(`[API] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms}ms)`);
+    }
+  });
+  next();
+});
+
+// Lightweight in-memory rate limiter for write endpoints (120 req/min/IP)
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+app.use('/api', (req, res, next) => {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+    next();
+    return;
+  }
+  const key = req.ip || 'local';
+  const now = Date.now();
+  const entry = rateBuckets.get(key);
+  if (!entry || entry.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + 60_000 });
+    next();
+    return;
+  }
+  entry.count += 1;
+  if (entry.count > 120) {
+    res.status(429).json({ error: 'Too many write requests. Please slow down.' });
+    return;
+  }
+  next();
+});
+
+// Health & connector probe
+app.get('/api/health', async (_req, res) => {
+  const connectors = await probeConnectors();
+  res.json({
+    ok: true,
+    service: 'gateflow-olake-api',
+    mode: connectors.mode,
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get('/api/connectors', async (_req, res) => {
+  const connectors = await probeConnectors();
+  res.json(connectors);
 });
 
 // Static reference data
 app.get('/api/parks', (_req, res) => {
-  res.json({
-    zones: PARK_ZONES,
-    gates: GATES,
-  });
+  res.json({ zones: PARK_ZONES, gates: GATES });
 });
 
 // Smart entry time slots for a zone/date
-app.get('/api/slots', (req, res) => {
-  const zoneId = String(req.query.zone || 'jn-zoo') as ParkZoneId;
-  const date = req.query.date ? String(req.query.date) : undefined;
-  res.json({ slots: store.getSlots(zoneId, date) });
+app.get('/api/slots', (req, res, next) => {
+  try {
+    const zoneId = validateZoneQuery(req.query.zone);
+    const date = req.query.date ? String(req.query.date) : undefined;
+    res.json({ slots: store.getSlots(zoneId, date) });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Live operations metrics & gate recommendations
@@ -39,57 +104,74 @@ app.get('/api/metrics', (_req, res) => {
   res.json(store.getDashboardMetrics());
 });
 
-// Bookings list & create
+// Bookings CRUD: list/search, get, create, reschedule, cancel
 app.get('/api/bookings', (req, res) => {
-  const limit = Number(req.query.limit) || 40;
-  const bookings = store.getState().bookings.slice(0, limit);
-  res.json({ bookings });
+  const result = store.searchBookings({
+    q: req.query.q ? String(req.query.q) : undefined,
+    status: req.query.status ? String(req.query.status) : undefined,
+    zone: req.query.zone ? String(req.query.zone) : undefined,
+    limit: req.query.limit ? Number(req.query.limit) : 40,
+  });
+  res.json(result);
 });
 
-app.get('/api/bookings/:id', (req, res) => {
+app.get('/api/bookings/:id', (req, res, next) => {
   const booking = store.getState().bookings.find(
     (b) => b.booking_id.toUpperCase() === req.params.id.toUpperCase()
   );
   if (!booking) {
-    res.status(404).json({ error: 'Booking not found' });
+    next(new HttpError(404, `Booking '${req.params.id}' not found.`));
     return;
   }
   res.json({ booking });
 });
 
-app.post('/api/bookings', (req, res) => {
+app.post('/api/bookings', (req, res, next) => {
   try {
-    const booking = store.createBooking({
-      visitor_name: String(req.body.visitor_name || ''),
-      visitor_email: String(req.body.visitor_email || ''),
-      park_zone: (req.body.park_zone || 'jn-zoo') as ParkZoneId,
-      booking_date: req.body.booking_date ? String(req.body.booking_date) : undefined,
-      entry_slot: String(req.body.entry_slot || '10:00-11:00'),
-      adult_count: Number(req.body.adult_count ?? 1),
-      child_count: Number(req.body.child_count ?? 0),
-      senior_count: Number(req.body.senior_count ?? 0),
-      selected_rides: Array.isArray(req.body.selected_rides)
-        ? req.body.selected_rides.map(String)
-        : [],
-      fast_lane: Boolean(req.body.fast_lane),
-      gate_id: req.body.gate_id ? (String(req.body.gate_id) as GateId) : undefined,
-    });
+    const validated = validateBookingInput(req.body ?? {});
+    const booking = store.createBooking(validated);
     res.status(201).json({ booking });
   } catch (err) {
-    res.status(400).json({ error: (err as Error).message });
+    next(err);
+  }
+});
+
+app.patch('/api/bookings/:id', (req, res, next) => {
+  try {
+    const entrySlot = validateSlotId(req.body?.entry_slot);
+    const bookingDate = req.body?.booking_date ? String(req.body.booking_date) : undefined;
+    const booking = store.rescheduleBooking(req.params.id, {
+      entry_slot: entrySlot,
+      booking_date: bookingDate,
+    });
+    res.json({ booking });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.delete('/api/bookings/:id', (req, res, next) => {
+  try {
+    const result = store.cancelBooking(req.params.id);
+    res.json(result);
+  } catch (err) {
+    next(err);
   }
 });
 
 // Gate QR Scanner
-app.post('/api/gate/scan', (req, res) => {
-  const code = String(req.body.code || '');
-  const gateId = (req.body.gate_id || 'citypark-north') as GateId;
-  if (!code.trim()) {
-    res.status(400).json({ error: 'QR code or Booking ID is required' });
-    return;
+app.post('/api/gate/scan', (req, res, next) => {
+  try {
+    const code = String(req.body?.code || '').trim();
+    if (!code) {
+      throw new HttpError(400, 'QR code or Booking ID is required.');
+    }
+    const gateId = validateGateId(req.body?.gate_id);
+    const result = store.scanGateTicket({ code, gate_id: gateId });
+    res.json(result);
+  } catch (err) {
+    next(err);
   }
-  const result = store.scanGateTicket({ code, gate_id: gateId });
-  res.json(result);
 });
 
 app.get('/api/gate/scans', (_req, res) => {
@@ -98,12 +180,10 @@ app.get('/api/gate/scans', (_req, res) => {
 
 // Rush-hour / rebalance simulator
 app.post('/api/simulator/burst', (req, res) => {
-  const intensity = (req.body.intensity || 'rush') as 'normal' | 'rush' | 'rebalance';
+  const raw = String(req.body?.intensity || 'rush');
+  const intensity = raw === 'normal' || raw === 'rebalance' ? raw : 'rush';
   const result = store.simulateBurst(intensity);
-  res.json({
-    ...result,
-    metrics: store.getDashboardMetrics(),
-  });
+  res.json({ ...result, metrics: store.getDashboardMetrics() });
 });
 
 // Reset demo state
@@ -113,8 +193,9 @@ app.post('/api/reset', (_req, res) => {
 });
 
 // OLake Pipeline Studio status
-app.get('/api/pipeline/status', (_req, res) => {
+app.get('/api/pipeline/status', async (_req, res) => {
   const s = store.getState();
+  const connectors = await probeConnectors();
   const kafkaLag = {
     ticket_bookings: s.kafkaOffsets.ticket_bookings - s.committedOffsets.ticket_bookings,
     gate_entry_scans: s.kafkaOffsets.gate_entry_scans - s.committedOffsets.gate_entry_scans,
@@ -123,6 +204,7 @@ app.get('/api/pipeline/status', (_req, res) => {
   res.json({
     writerMode: s.writerMode,
     lastSyncAt: s.lastSyncAt,
+    connectors,
     kafkaOffsets: s.kafkaOffsets,
     committedOffsets: s.committedOffsets,
     kafkaLag,
@@ -143,53 +225,105 @@ app.get('/api/pipeline/status', (_req, res) => {
 
 // Switch writer (ICEBERG / PARQUET)
 app.post('/api/pipeline/writer', (req, res) => {
-  const mode = req.body.writerMode === 'PARQUET' ? 'PARQUET' : 'ICEBERG';
+  const mode: WriterMode = req.body?.writerMode === 'PARQUET' ? 'PARQUET' : 'ICEBERG';
   store.setWriterMode(mode);
   res.json({ ok: true, writerMode: mode });
 });
 
 // Trigger OLake sync (Kafka + S3 -> Iceberg or Parquet)
 app.post('/api/pipeline/sync', (req, res) => {
-  const mode = req.body.writerMode as WriterMode | undefined;
+  const mode = req.body?.writerMode as WriterMode | undefined;
   const snapshot = store.triggerSync(mode);
   res.json({ snapshot, writerMode: store.getState().writerMode });
 });
 
-// Stage a new S3 batch file
+// Inspect specific Iceberg snapshot + parent delta
+app.get('/api/pipeline/snapshots/:id', (req, res, next) => {
+  try {
+    res.json(store.getSnapshotById(req.params.id));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Stage synthetic S3 batch file
 app.post('/api/pipeline/s3/upload', (req, res) => {
   const file = store.uploadS3Batch({
-    name: req.body.name ? String(req.body.name).replace(/[^a-zA-Z0-9_-]/g, '_') : undefined,
-    rows: Number(req.body.rows || 12),
-    format: (req.body.format || 'PARQUET') as 'PARQUET' | 'JSON' | 'CSV',
+    name: req.body?.name ? String(req.body.name).replace(/[^a-zA-Z0-9_-]/g, '_') : undefined,
+    rows: Number(req.body?.rows || 12),
+    format: (req.body?.format || 'PARQUET') as 'PARQUET' | 'JSON' | 'CSV',
   });
   res.status(201).json({ file });
 });
 
+// Ingest REAL CSV or JSON data into S3 raw batch buffer
+app.post('/api/pipeline/s3/upload-raw', (req, res, next) => {
+  try {
+    const fileName = String(req.body?.fileName || 'uploaded_footfall');
+    const format = String(req.body?.format || 'CSV').toUpperCase() === 'JSON' ? 'JSON' : 'CSV';
+    const content = req.body?.content;
+
+    let rows: Record<string, unknown>[] = [];
+    if (format === 'CSV') {
+      if (typeof content !== 'string' || !content.trim()) {
+        throw new HttpError(400, 'CSV upload requires a non-empty string in `content`.');
+      }
+      rows = parseCsvRows(content);
+    } else if (Array.isArray(content)) {
+      rows = content as Record<string, unknown>[];
+    } else if (typeof content === 'string') {
+      const parsed = JSON.parse(content);
+      rows = Array.isArray(parsed) ? parsed : [parsed];
+    } else {
+      throw new HttpError(400, 'JSON upload requires an array or JSON string in `content`.');
+    }
+
+    if (rows.length === 0) {
+      throw new HttpError(400, 'Uploaded file contains zero rows.');
+    }
+
+    const file = store.ingestRawS3Rows({ fileName, format, rows });
+    res.status(201).json({ file });
+  } catch (err) {
+    if (err instanceof SyntaxError) {
+      next(new HttpError(400, `Malformed JSON payload: ${err.message}`));
+      return;
+    }
+    next(err);
+  }
+});
+
 // Analytical SQL query over synced Iceberg/Parquet snapshot
 app.post('/api/pipeline/query', (req, res) => {
-  const sql = String(req.body.sql || PRESET_QUERIES[0].sql);
-  const presetId = req.body.presetId ? String(req.body.presetId) : undefined;
+  const sql = String(req.body?.sql || PRESET_QUERIES[0].sql);
+  const presetId = req.body?.presetId ? String(req.body.presetId) : undefined;
   const result = runLakehouseQuery(store.getState(), sql, presetId);
   res.json(result);
 });
 
 // Preview table rows
-app.get('/api/pipeline/table/:table', (req, res) => {
+app.get('/api/pipeline/table/:table', (req, res, next) => {
+  const allowed = new Set([
+    'ticket_bookings',
+    'gate_entry_scans',
+    'queue_telemetry',
+    'historical_footfall',
+  ]);
+  if (!allowed.has(req.params.table)) {
+    next(new HttpError(404, `Unknown lakehouse table '${req.params.table}'.`));
+    return;
+  }
   const rows = getTableRows(store.getState(), req.params.table);
-  res.json({
-    table: req.params.table,
-    totalRows: rows.length,
-    rows: rows.slice(0, 50),
-  });
+  res.json({ table: req.params.table, totalRows: rows.length, rows: rows.slice(0, 50) });
 });
 
 // Export real binary Parquet, CSV, or JSON from any lakehouse table
-app.get('/api/pipeline/export/:table', (req, res) => {
+app.get('/api/pipeline/export/:table', (req, res, next) => {
   const table = req.params.table;
   const format = String(req.query.format || 'parquet').toLowerCase();
   const rows = getTableRows(store.getState(), table);
   if (rows.length === 0) {
-    res.status(404).json({ error: `Table '${table}' has no rows or does not exist.` });
+    next(new HttpError(404, `Table '${table}' has no rows or does not exist.`));
     return;
   }
 
@@ -211,7 +345,7 @@ app.get('/api/pipeline/export/:table', (req, res) => {
   res.send(JSON.stringify(rows, null, 2));
 });
 
-// Return actual production OLake JSON configs & Docker Compose
+// Return production OLake JSON configs & DuckDB SQL
 app.get('/api/pipeline/configs', (_req, res) => {
   const root = process.cwd();
   const readSafe = (rel: string) => {
@@ -261,6 +395,11 @@ app.get('/api/pipeline/configs', (_req, res) => {
   });
 });
 
+// Unknown API routes -> clean JSON 404
+app.use('/api', (req, _res, next) => {
+  next(new HttpError(404, `API endpoint not found: ${req.method} ${req.originalUrl}`));
+});
+
 // Serve production frontend if built
 const distDir = path.resolve(process.cwd(), 'dist');
 if (fs.existsSync(distDir)) {
@@ -270,6 +409,29 @@ if (fs.existsSync(distDir)) {
   });
 }
 
-app.listen(PORT, () => {
+// Structured JSON error handler
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof HttpError) {
+    res.status(err.status).json({
+      error: err.message,
+      ...(err.details ? { details: err.details } : {}),
+    });
+    return;
+  }
+  const message = err instanceof Error ? err.message : 'Internal server error';
+  console.error('[API ERROR]', err);
+  res.status(500).json({ error: message });
+});
+
+const server = app.listen(PORT, () => {
   console.log(`GateFlow OLake API running at http://localhost:${PORT}`);
 });
+
+// Graceful shutdown
+function shutdown(signal: string) {
+  console.log(`\nReceived ${signal}, shutting down GateFlow API cleanly...`);
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 5000).unref();
+}
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
