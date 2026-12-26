@@ -1,0 +1,28 @@
+{
+  "selected_streams": {
+    "kafka": [
+      {
+        "stream_name": "ticket_bookings",
+        "sync_mode": "strict_cdc",
+        "normalization": true,
+        "append_mode": false,
+        "dedup_keys": ["booking_id"],
+        "partition_regex": "/{booking_date, day}/{park_zone}"
+      },
+      {
+        "stream_name": "gate_entry_scans",
+        "sync_mode": "strict_cdc",
+        "normalization": true,
+        "append_mode": true,
+        "partition_regex": "/{scanned_at, day}/{gate_id}"
+      },
+      {
+        "stream_name": "queue_telemetry",
+        "sync_mode": "strict_cdc",
+        "normalization": true,
+        "append_mode": true,
+        "partition_regex": "/{recorded_at, hour}/{gate_id}"
+      }
+    ]
+  }
+}

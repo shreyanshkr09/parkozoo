@@ -1,0 +1,152 @@
+services:
+  # ──────────────────────────────────────────────────────────────────────────
+  # 1. Apache Kafka (KRaft mode — no ZooKeeper required)
+  #    Captures real-time bookings, QR gate scans, and turnstile telemetry.
+  # ──────────────────────────────────────────────────────────────────────────
+  kafka:
+    image: confluentinc/cp-kafka:7.7.1
+    container_name: gateflow-kafka
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_RETENTION_HOURS: 168
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  kafka-init:
+    image: confluentinc/cp-kafka:7.7.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      "
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic ticket_bookings --partitions 3 --replication-factor 1
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic gate_entry_scans --partitions 3 --replication-factor 1
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic queue_telemetry --partitions 3 --replication-factor 1
+      echo 'GateFlow Kafka topics created.'
+      "
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # 2. MinIO (S3-compatible Object Storage)
+  #    Hosts raw batch archives (source) + Iceberg/Parquet warehouse (target).
+  # ──────────────────────────────────────────────────────────────────────────
+  minio:
+    image: minio/minio:latest
+    container_name: gateflow-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password123
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      "
+      mc alias set local http://minio:9000 admin password123
+      mc mb --ignore-existing local/gateflow-raw
+      mc mb --ignore-existing local/gateflow-warehouse
+      mc mb --ignore-existing local/gateflow-parquet
+      echo 'GateFlow MinIO buckets ready.'
+      "
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # 3. Apache Iceberg REST Catalog (Tabular / Apache Polaris compatible)
+  # ──────────────────────────────────────────────────────────────────────────
+  iceberg-rest:
+    image: tabulario/iceberg-rest:1.6.0
+    container_name: gateflow-iceberg-rest
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    ports:
+      - "8181:8181"
+    environment:
+      AWS_ACCESS_KEY_ID: admin
+      AWS_SECRET_ACCESS_KEY: password123
+      AWS_REGION: us-east-1
+      CATALOG_WAREHOUSE: s3://gateflow-warehouse/
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://minio:9000
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # 4. OLake Go Sync Runners (profiles: run manually or via scripts)
+  #    - olake-kafka: syncs Kafka topics -> Apache Iceberg / Parquet
+  #    - olake-s3:    syncs S3 Parquet/JSON batch files -> Apache Iceberg
+  # ──────────────────────────────────────────────────────────────────────────
+  olake-kafka:
+    image: olakego/source-kafka:latest
+    container_name: gateflow-olake-kafka
+    profiles: ["sync"]
+    depends_on:
+      kafka:
+        condition: service_healthy
+      iceberg-rest:
+        condition: service_started
+    volumes:
+      - ./olake/kafka:/mnt/source:ro
+      - ./olake/destinations:/mnt/dest:ro
+      - olake_kafka_state:/mnt/state
+    command: >
+      sync
+      --config /mnt/source/source.json
+      --catalog /mnt/source/selected_streams.json
+      --destination /mnt/dest/iceberg-rest.json
+      --state /mnt/state/state.json
+
+  olake-s3:
+    image: olakego/source-s3:latest
+    container_name: gateflow-olake-s3
+    profiles: ["sync"]
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+      iceberg-rest:
+        condition: service_started
+    volumes:
+      - ./olake/s3:/mnt/source:ro
+      - ./olake/destinations:/mnt/dest:ro
+      - olake_s3_state:/mnt/state
+    command: >
+      sync
+      --config /mnt/source/source.json
+      --catalog /mnt/source/selected_streams.json
+      --destination /mnt/dest/iceberg-rest.json
+      --state /mnt/state/state.json
+
+volumes:
+  minio_data:
+  olake_kafka_state:
+  olake_s3_state:

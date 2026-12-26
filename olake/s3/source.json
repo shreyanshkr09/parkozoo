@@ -1,0 +1,12 @@
+{
+  "bucket_name": "gateflow-raw",
+  "region": "us-east-1",
+  "path_prefix": "incoming/",
+  "file_format": "parquet",
+  "aws_access_key_id": "admin",
+  "secret_access_key": "password123",
+  "endpoint": "http://minio:9000",
+  "streaming_enabled": true,
+  "max_threads": 4,
+  "retry_count": 3
+}

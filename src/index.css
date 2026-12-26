@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-forest-950: #0C1812;
+  --color-forest-900: #111E17;
+  --color-forest-800: #1A3125;
+  --color-emerald-brand: #0E7C4F;
+  --color-sage-border: #DCE4DC;
+  --color-canvas: #F6F8F5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+  body {
+    background-color: #F6F8F5;
+    color: #111E17;
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.surface-card {
+  background: #FFFFFF;
+  border: 1px solid #DCE4DC;
+  box-shadow: 0 1px 2px rgba(17, 30, 23, 0.03), 0 8px 24px -16px rgba(17, 30, 23, 0.09);
+}
+
+.surface-dark {
+  background: linear-gradient(145deg, #0D1B14 0%, #11241B 100%);
+  border: 1px solid rgba(110, 231, 183, 0.16);
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(0.95); }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2.2s ease-in-out infinite;
+}
+
+@keyframes flow-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+.animate-flow-line {
+  animation: flow-dash 1.2s linear infinite;
+}
+
+/* Custom sleek scrollbars inside code/log panes */
+.slim-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.slim-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.slim-scroll::-webkit-scrollbar-thumb {
+  background: rgba(110, 231, 183, 0.25);
+  border-radius: 9999px;
+}
+.slim-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 231, 183, 0.45);
+}
+
+@media print {
+  header, nav, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+  .print-pass {
+    box-shadow: none !important;
+    border: 2px solid #111E17 !important;
+  }
+}

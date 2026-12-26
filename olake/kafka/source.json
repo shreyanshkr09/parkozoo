@@ -1,0 +1,11 @@
+{
+  "bootstrap_servers": "kafka:9092",
+  "protocol": {
+    "security_protocol": "PLAINTEXT"
+  },
+  "consumer_group_id": "olake-gateflow-consumer",
+  "threads_equal_total_partitions": true,
+  "max_threads": 3,
+  "use_schema_registry": false,
+  "topic_pattern": "^(ticket_bookings|gate_entry_scans|queue_telemetry)$"
+}

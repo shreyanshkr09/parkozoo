@@ -1,0 +1,18 @@
+{
+  "selected_streams": {
+    "gateflow-raw": [
+      {
+        "stream_name": "historical_footfall",
+        "sync_mode": "full_refresh",
+        "normalization": true,
+        "partition_regex": "/{visit_date, month}/{park_zone}"
+      },
+      {
+        "stream_name": "weather_context",
+        "sync_mode": "full_refresh",
+        "normalization": true,
+        "partition_regex": "/{recorded_date, day}"
+      }
+    ]
+  }
+}
