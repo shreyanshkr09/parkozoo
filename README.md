@@ -247,3 +247,6 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) and `.github/ISSUE_TEMPLATE/swoc-contri
 
 ## License
 MIT
+
+### Image Credits
+- **Garga Dam Eco Park (`public/images/garga-dam.jpg`)**: [Garga Dam Bokaro, 2008.jpg](https://commons.wikimedia.org/wiki/File:Garga_Dam_Bokaro,_2008.jpg) by **SuLTan0203**, licensed under **CC BY-SA 3.0** via Wikimedia Commons.
