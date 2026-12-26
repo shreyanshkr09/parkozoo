@@ -32,9 +32,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCou
             <Trees className="h-5 w-5" />
           </div>
           <div className="leading-tight">
-            <span className="font-display text-base font-extrabold tracking-tight text-white">GateFlow</span>
+            <span className="font-display text-base font-extrabold tracking-tight text-white">Parkozoo</span>
             <p className="hidden sm:block text-[10px] font-medium tracking-wider text-emerald-200 uppercase">
-              Bokaro · OLake
+              Queue-Less · OLake
             </p>
           </div>
         </button>
