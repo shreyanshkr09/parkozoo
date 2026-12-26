@@ -7,6 +7,7 @@ import { GATES, PARK_ZONES } from './seedData.js';
 import { PRESET_QUERIES, runLakehouseQuery } from './sqlEngine.js';
 import { getTableRows, rowsToCsv, rowsToParquetBuffer } from './parquetWriter.js';
 import { probeConnectors } from './connectors.js';
+import { syncStateToSupabase } from './supabaseClient.js';
 import {
   HttpError,
   parseCsvRows,
@@ -230,9 +231,10 @@ app.post('/api/pipeline/writer', (req, res) => {
 });
 
 // Trigger OLake sync (Kafka + S3 -> Iceberg or Parquet)
-app.post('/api/pipeline/sync', (req, res) => {
+app.post('/api/pipeline/sync', async (req, res) => {
   const mode = req.body?.writerMode as WriterMode | undefined;
   const snapshot = store.triggerSync(mode);
+  await syncStateToSupabase(store.getState());
   res.json({ snapshot, writerMode: store.getState().writerMode });
 });
 
