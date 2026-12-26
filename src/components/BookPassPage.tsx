@@ -14,12 +14,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { api } from '../api';
+import type { BookingPrefill } from './OverviewPage';
 import type { BookingRecord, GateInfo, NavTab, ParkZone, ParkZoneId, TimeSlot } from '../types';
 
 interface BookPassPageProps {
   zones: ParkZone[];
   gates: GateInfo[];
-  initialZone?: ParkZoneId;
+  prefill?: BookingPrefill;
   onBookingCreated: () => void;
   onNavigate: (tab: NavTab) => void;
 }
@@ -34,18 +35,18 @@ const ZONE_THUMBS: Record<ParkZoneId, string> = {
 export const BookPassPage: React.FC<BookPassPageProps> = ({
   zones,
   gates,
-  initialZone = 'jn-zoo',
+  prefill,
   onBookingCreated,
   onNavigate,
 }) => {
-  const [selectedZone, setSelectedZone] = useState<ParkZoneId>(initialZone);
-  const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [selectedZone, setSelectedZone] = useState<ParkZoneId>(prefill?.zone ?? 'jn-zoo');
+  const [date, setDate] = useState<string>(() => prefill?.date || new Date().toISOString().slice(0, 10));
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [selectedSlotId, setSelectedSlotId] = useState<string>('');
-  const [adultCount, setAdultCount] = useState(2);
-  const [childCount, setChildCount] = useState(1);
+  const [adultCount, setAdultCount] = useState(prefill?.adults ?? 2);
+  const [childCount, setChildCount] = useState(prefill?.children ?? 1);
   const [seniorCount, setSeniorCount] = useState(0);
-  const [selectedRides, setSelectedRides] = useState<string[]>([]);
+  const [selectedRides, setSelectedRides] = useState<string[]>(prefill?.rideId ? [prefill.rideId] : []);
   const [fastLane, setFastLane] = useState(false);
   const [visitorName, setVisitorName] = useState('');
   const [visitorEmail, setVisitorEmail] = useState('');
@@ -55,9 +56,13 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
   useEffect(() => {
-    setSelectedZone(initialZone);
-    setSelectedRides([]);
-  }, [initialZone]);
+    if (!prefill) return;
+    setSelectedZone(prefill.zone);
+    if (prefill.date) setDate(prefill.date);
+    if (typeof prefill.adults === 'number') setAdultCount(prefill.adults);
+    if (typeof prefill.children === 'number') setChildCount(prefill.children);
+    setSelectedRides(prefill.rideId ? [prefill.rideId] : []);
+  }, [prefill]);
 
   useEffect(() => {
     let active = true;
@@ -79,7 +84,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
     QRCode.toDataURL(confirmed.qr_code, {
       width: 240,
       margin: 2,
-      color: { dark: '#0F2B1A', light: '#FFFFFF' },
+      color: { dark: '#0B2918', light: '#FFFFFF' },
     }).then(setQrDataUrl);
   }, [confirmed]);
 
@@ -153,9 +158,9 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
     const confirmedGate = gates.find((g) => g.id === confirmed.gate_id);
     return (
       <div className="mx-auto max-w-2xl py-8 pb-20 space-y-6">
-        <div className="rounded-2xl border border-[#BBE583] bg-[#EFFBE0] p-4 flex items-start gap-3 no-print">
-          <CheckCircle2 className="h-5 w-5 text-[#14532D] shrink-0 mt-0.5" />
-          <div className="text-sm text-[#143D1D]">
+        <div className="rounded-2xl border border-[#F5D5B2] bg-[#FFF4E8] p-4 flex items-start gap-3 no-print">
+          <CheckCircle2 className="h-5 w-5 text-[#114027] shrink-0 mt-0.5" />
+          <div className="text-sm text-[#8C4507]">
             <p className="font-bold">QR Express Pass Issued &amp; Streamed to Kafka!</p>
             <p className="text-xs mt-0.5">
               Published to <code className="font-mono font-semibold">ticket_bookings</code> offset #{confirmed._kafka_offset}. Ready for OLake sync.
@@ -163,18 +168,18 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
           </div>
         </div>
 
-        <div className="card-elevated print-pass rounded-3xl overflow-hidden">
-          <div className="bg-[#0F2B1A] text-white p-6 flex items-center justify-between gap-4">
+        <div className="card-surface print-pass rounded-3xl overflow-hidden">
+          <div className="bg-[#0B2918] text-white p-6 flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#86DC1A]">
-                GateFlow Bokaro · {confirmedZone?.sector}
+              <p className="text-xs font-bold uppercase tracking-wider text-[#EB8A2E]">
+                Parkozoo · {confirmedZone?.sector}
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold mt-1">
+              <h2 className="font-hero text-2xl sm:text-3xl font-extrabold mt-1">
                 {confirmedZone?.name ?? confirmed.park_zone}
               </h2>
             </div>
             <div className="text-right shrink-0">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#86DC1A] px-3 py-1 text-xs font-bold text-[#0D2615]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#EB8A2E] px-3 py-1 text-xs font-bold text-[#FFFFFF]">
                 <Zap className="h-3 w-3" /> {confirmed.fast_lane ? 'FAST LANE' : 'QR EXPRESS'}
               </span>
               <p className="font-mono text-xs text-emerald-200 mt-1.5">{confirmed.booking_id}</p>
@@ -207,13 +212,13 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                 </div>
                 <div>
                   <p className="text-[11px] uppercase tracking-wider text-[#647B6B]">Assigned Gate</p>
-                  <p className="font-bold text-[#14532D] mt-0.5">{confirmedGate?.shortName ?? confirmed.gate_id}</p>
+                  <p className="font-bold text-[#114027] mt-0.5">{confirmedGate?.shortName ?? confirmed.gate_id}</p>
                 </div>
               </div>
 
               {confirmed.selected_rides?.length > 0 && (
-                <div className="rounded-xl bg-[#F2F9EB] border border-[#CFE6B5] p-3">
-                  <p className="text-[11px] font-bold uppercase text-[#3A6814]">Included Rides</p>
+                <div className="rounded-xl bg-[#F2F8F4] border border-[#CFE6B5] p-3">
+                  <p className="text-[11px] font-bold uppercase text-[#8C4507]">Included Rides</p>
                   <p className="mt-0.5 text-xs font-semibold text-[#102618] capitalize">
                     {confirmed.selected_rides.map((r) => r.replace('-', ' ')).join(' · ')} (₹{confirmed.rides_amount})
                   </p>
@@ -222,25 +227,25 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
 
               <div className="flex items-center justify-between pt-3 border-t border-[#E6EEE7]">
                 <span className="text-xs font-medium text-[#52695B]">Saves ~{confirmed.time_saved_minutes}m vs counter line</span>
-                <span className="font-display text-3xl font-extrabold text-[#0D2114]">₹{confirmed.total_amount}</span>
+                <span className="font-hero text-3xl font-extrabold text-[#0D2114]">₹{confirmed.total_amount}</span>
               </div>
             </div>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 no-print">
-          <button onClick={downloadQr} className="btn-lime-pill inline-flex items-center gap-2 px-5 py-2.5 text-sm cursor-pointer">
+          <button onClick={downloadQr} className="btn-orange inline-flex items-center gap-2 px-5 py-2.5 text-sm cursor-pointer">
             <Download className="h-4 w-4" /> Download QR PNG
           </button>
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-full border border-[#14532D]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#14532D] hover:bg-[#F2F9EB] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#114027]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#114027] hover:bg-[#F2F8F4] cursor-pointer"
           >
             <Printer className="h-4 w-4" /> Print Pass
           </button>
           <button
             onClick={() => onNavigate('scanner')}
-            className="inline-flex items-center gap-2 rounded-full bg-[#0F2B1A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#19442A] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0B2918] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#19442A] cursor-pointer"
           >
             Scan at Gate <ArrowRight className="h-4 w-4" />
           </button>
@@ -263,8 +268,8 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
   return (
     <form onSubmit={handleSubmit} className="pb-20 space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#5E9E12]">Timed Entry + Ride Bundles</p>
-        <h1 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-[#0D2114]">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#B85E0B]">Timed Entry + Ride Bundles</p>
+        <h1 className="mt-1 font-hero text-3xl sm:text-4xl font-extrabold text-[#0D2114]">
           Reserve Your Bokaro Pass
         </h1>
       </div>
@@ -272,9 +277,9 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-8 space-y-6">
           {/* 1. Park / Zoo */}
-          <div className="card-elevated rounded-3xl p-6 space-y-4">
+          <div className="card-surface rounded-3xl p-6 space-y-4">
             <h2 className="text-sm font-extrabold text-[#0D2114] flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14532D] text-xs text-white">1</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#114027] text-xs text-white">1</span>
               Choose Park or Zoo
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -290,8 +295,8 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                     }}
                     className={`overflow-hidden rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 p-2.5 ${
                       active
-                        ? 'border-[#14532D] bg-[#F2F9EB] ring-2 ring-[#86DC1A]/50'
-                        : 'border-[#DCE6DD] bg-white hover:border-[#86DC1A]'
+                        ? 'border-[#114027] bg-[#F2F8F4] ring-2 ring-[#EB8A2E]/50'
+                        : 'border-[#DCE6DD] bg-white hover:border-[#EB8A2E]'
                     }`}
                   >
                     <img
@@ -301,8 +306,8 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase text-[#5E9E12]">{z.category} · {z.sector}</span>
-                        <span className="font-display text-sm font-extrabold text-[#0D2114]">₹{z.basePriceAdult}</span>
+                        <span className="text-[10px] font-bold uppercase text-[#B85E0B]">{z.category} · {z.sector}</span>
+                        <span className="font-hero text-sm font-extrabold text-[#0D2114]">₹{z.basePriceAdult}</span>
                       </div>
                       <p className="font-bold text-sm text-[#0D2114] truncate">{z.name}</p>
                       <p className="text-[11px] text-[#52695B] truncate">{z.tagline}</p>
@@ -314,10 +319,10 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
           </div>
 
           {/* 2. Optional Rides */}
-          <div className="card-elevated rounded-3xl p-6 space-y-4">
+          <div className="card-surface rounded-3xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold text-[#0D2114] flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14532D] text-xs text-white">2</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#114027] text-xs text-white">2</span>
                 Add Rides &amp; Activities (Optional)
               </h2>
               <span className="text-xs font-medium text-[#52695B]">Price per guest</span>
@@ -332,8 +337,8 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                     onClick={() => toggleRide(ride.id)}
                     className={`rounded-2xl border p-4 text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                       active
-                        ? 'border-[#14532D] bg-[#F2F9EB] ring-2 ring-[#86DC1A]/50'
-                        : 'border-[#DCE6DD] bg-white hover:border-[#86DC1A]'
+                        ? 'border-[#114027] bg-[#F2F8F4] ring-2 ring-[#EB8A2E]/50'
+                        : 'border-[#DCE6DD] bg-white hover:border-[#EB8A2E]'
                     }`}
                   >
                     <div>
@@ -341,16 +346,16 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                         <span className="text-[11px] font-semibold text-[#5A7061]">{ride.durationLabel}</span>
                         <div
                           className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                            active ? 'border-[#14532D] bg-[#86DC1A] text-[#0D2615]' : 'border-[#C9D8CB]'
+                            active ? 'border-[#114027] bg-[#EB8A2E] text-[#FFFFFF]' : 'border-[#C9D8CB]'
                           }`}
                         >
                           {active && <Check className="h-3 w-3 stroke-[3]" />}
                         </div>
                       </div>
-                      <p className="mt-2 font-display text-base font-extrabold text-[#0D2114]">{ride.name}</p>
+                      <p className="mt-2 font-hero text-base font-extrabold text-[#0D2114]">{ride.name}</p>
                       <p className="mt-1 text-xs text-[#52695B]">{ride.tagline}</p>
                     </div>
-                    <p className="font-display text-sm font-extrabold text-[#14532D]">+₹{ride.pricePerGuest} / guest</p>
+                    <p className="font-hero text-sm font-extrabold text-[#114027]">+₹{ride.pricePerGuest} / guest</p>
                   </button>
                 );
               })}
@@ -358,14 +363,14 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
           </div>
 
           {/* 3. Date & Time Slot */}
-          <div className="card-elevated rounded-3xl p-6 space-y-4">
+          <div className="card-surface rounded-3xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-extrabold text-[#0D2114] flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14532D] text-xs text-white">3</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#114027] text-xs text-white">3</span>
                 Select Smart Entry Slot
               </h2>
               <label className="inline-flex items-center gap-2 rounded-full border border-[#DCE6DD] bg-[#F6FAF2] px-4 py-1.5 text-xs font-semibold text-[#102618]">
-                <Calendar className="h-3.5 w-3.5 text-[#14532D]" />
+                <Calendar className="h-3.5 w-3.5 text-[#114027]" />
                 <input
                   type="date"
                   value={date}
@@ -379,7 +384,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                 const active = s.id === selectedSlotId;
                 const badgeClass =
                   s.congestionLevel === 'LOW'
-                    ? 'bg-[#DCF7A8] text-[#143D1D]'
+                    ? 'bg-[#FFF4E8] text-[#8C4507]'
                     : s.congestionLevel === 'MODERATE'
                       ? 'bg-amber-100 text-amber-800'
                       : 'bg-rose-100 text-rose-800';
@@ -390,8 +395,8 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                     onClick={() => setSelectedSlotId(s.id)}
                     className={`rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                       active
-                        ? 'border-[#14532D] bg-[#F2F9EB] ring-2 ring-[#86DC1A]/50'
-                        : 'border-[#DCE6DD] bg-white hover:border-[#86DC1A]'
+                        ? 'border-[#114027] bg-[#F2F8F4] ring-2 ring-[#EB8A2E]/50'
+                        : 'border-[#DCE6DD] bg-white hover:border-[#EB8A2E]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -407,7 +412,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                       <span className="font-mono">
                         {s.booked}/{s.capacity}
                         {s.discountPct > 0 && (
-                          <span className="ml-1.5 font-bold text-[#3A7D0A]">-{s.discountPct}%</span>
+                          <span className="ml-1.5 font-bold text-[#B85E0B]">-{s.discountPct}%</span>
                         )}
                       </span>
                     </div>
@@ -418,9 +423,9 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
           </div>
 
           {/* 4. Guests */}
-          <div className="card-elevated rounded-3xl p-6 space-y-5">
+          <div className="card-surface rounded-3xl p-6 space-y-5">
             <h2 className="text-sm font-extrabold text-[#0D2114] flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14532D] text-xs text-white">4</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#114027] text-xs text-white">4</span>
               Guests &amp; Details
             </h2>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -462,7 +467,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                 placeholder="Full Name (e.g., Shreya Sinha)"
                 value={visitorName}
                 onChange={(e) => setVisitorName(e.target.value)}
-                className="w-full rounded-xl border border-[#DCE6DD] bg-[#F8FBF6] px-4 py-3 text-sm outline-none focus:border-[#14532D] focus:bg-white"
+                className="w-full rounded-xl border border-[#DCE6DD] bg-[#F8FBF6] px-4 py-3 text-sm outline-none focus:border-[#114027] focus:bg-white"
               />
               <input
                 type="email"
@@ -470,22 +475,22 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                 placeholder="Email (for QR delivery)"
                 value={visitorEmail}
                 onChange={(e) => setVisitorEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#DCE6DD] bg-[#F8FBF6] px-4 py-3 text-sm outline-none focus:border-[#14532D] focus:bg-white"
+                className="w-full rounded-xl border border-[#DCE6DD] bg-[#F8FBF6] px-4 py-3 text-sm outline-none focus:border-[#114027] focus:bg-white"
               />
             </div>
 
-            <label className="flex items-center justify-between rounded-2xl border border-[#BBE583] bg-[#F2F9EB] p-4 cursor-pointer">
+            <label className="flex items-center justify-between rounded-2xl border border-[#F5D5B2] bg-[#F2F8F4] p-4 cursor-pointer">
               <div>
-                <p className="text-sm font-bold text-[#143D1D]">
+                <p className="text-sm font-bold text-[#8C4507]">
                   Fast-Lane QR Priority (+₹{zone?.fastLaneFee ?? 10}/guest)
                 </p>
-                <p className="text-xs text-[#3A6814]">Guaranteed ~1 min walk-through turnstile access</p>
+                <p className="text-xs text-[#8C4507]">Guaranteed ~1 min walk-through turnstile access</p>
               </div>
               <input
                 type="checkbox"
                 checked={fastLane}
                 onChange={(e) => setFastLane(e.target.checked)}
-                className="h-5 w-5 accent-[#14532D] cursor-pointer"
+                className="h-5 w-5 accent-[#114027] cursor-pointer"
               />
             </label>
           </div>
@@ -494,7 +499,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
         {/* Summary */}
         <div className="lg:col-span-4 lg:sticky lg:top-24">
           <div className="panel-forest rounded-3xl p-6 space-y-5 shadow-xl">
-            <h3 className="font-display text-2xl font-extrabold border-b border-white/15 pb-3">
+            <h3 className="font-hero text-2xl font-extrabold border-b border-white/15 pb-3">
               Pass Summary
             </h3>
 
@@ -509,7 +514,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-emerald-200/80">Assigned Gate</span>
-                <span className="font-bold text-[#A8F542]">{gate?.shortName ?? 'City Park'}</span>
+                <span className="font-bold text-[#F8DF8B]">{gate?.shortName ?? 'City Park'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-emerald-200/80">Guests</span>
@@ -522,7 +527,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                 <span>Counter line wait</span>
                 <span className="font-mono line-through text-rose-300">{slot?.walkinWaitMinutes ?? 24} min</span>
               </div>
-              <div className="flex justify-between font-bold text-[#A8F542]">
+              <div className="flex justify-between font-bold text-[#F8DF8B]">
                 <span>QR gate wait</span>
                 <span className="font-mono">{estWait} min (saves ~{estSaved}m)</span>
               </div>
@@ -534,7 +539,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
                 <span className="font-mono">₹{entrySubtotal}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[#A8F542]">
+                <div className="flex justify-between text-[#F8DF8B]">
                   <span>Off-peak Discount ({slot?.discountPct}%)</span>
                   <span className="font-mono">-₹{discount}</span>
                 </div>
@@ -553,7 +558,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
               )}
               <div className="flex items-baseline justify-between pt-3 border-t border-white/15">
                 <span className="text-emerald-200/80">Total Payable</span>
-                <span className="font-display text-3xl font-extrabold text-white">₹{total}</span>
+                <span className="font-hero text-3xl font-extrabold text-white">₹{total}</span>
               </div>
             </div>
 
@@ -566,7 +571,7 @@ export const BookPassPage: React.FC<BookPassPageProps> = ({
             <button
               type="submit"
               disabled={submitting || totalVisitors < 1}
-              className="btn-lime-pill w-full inline-flex items-center justify-center gap-2 py-3.5 text-sm disabled:opacity-50 cursor-pointer"
+              className="btn-orange w-full inline-flex items-center justify-center gap-2 py-3.5 text-sm disabled:opacity-50 cursor-pointer"
             >
               <Ticket className="h-4 w-4" />
               <span>{submitting ? 'Generating Pass…' : 'Generate QR Pass'}</span>

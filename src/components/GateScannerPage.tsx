@@ -82,16 +82,16 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
     <div className="pb-20 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#5E9E12]">Staff Turnstile Console</p>
-          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-[#0D2114]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#B85E0B]">Staff Turnstile Console</p>
+          <h1 className="mt-1 font-hero text-3xl sm:text-4xl font-extrabold text-[#0D2114]">
             Express Gate QR Scanner
           </h1>
         </div>
         <button
           onClick={() => setSoundOn((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-full border border-[#DCE6DD] bg-white px-4 py-2 text-xs font-semibold text-[#14532D] hover:bg-[#F2F9EB] cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full border border-[#DCE6DD] bg-white px-4 py-2 text-xs font-semibold text-[#114027] hover:bg-[#F2F8F4] cursor-pointer"
         >
-          {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[#5E9E12]" /> : <VolumeX className="h-3.5 w-3.5" />}
+          {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[#B85E0B]" /> : <VolumeX className="h-3.5 w-3.5" />}
           {soundOn ? 'Chime On' : 'Muted'}
         </button>
       </div>
@@ -101,12 +101,12 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
           <div className="panel-forest rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#86DC1A] text-[#0D2615]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EB8A2E] text-[#FFFFFF]">
                   <ScanLine className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#A8F542]">Active Turnstile</p>
-                  <p className="font-display text-lg font-extrabold">{activeGate?.name ?? selectedGate}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#F8DF8B]">Active Turnstile</p>
+                  <p className="font-hero text-lg font-extrabold">{activeGate?.name ?? selectedGate}</p>
                 </div>
               </div>
 
@@ -137,13 +137,13 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="Scan QR or type Booking ID (e.g. BK-2043)"
-                  className="w-full rounded-full border border-white/20 bg-white/10 pl-10 pr-4 py-3 font-mono text-sm text-white placeholder:text-emerald-100/50 outline-none focus:border-[#86DC1A]"
+                  className="w-full rounded-full border border-white/20 bg-white/10 pl-10 pr-4 py-3 font-mono text-sm text-white placeholder:text-emerald-100/50 outline-none focus:border-[#EB8A2E]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={scanning || !code.trim()}
-                className="btn-lime-pill inline-flex items-center justify-center gap-2 px-6 py-3 text-sm disabled:opacity-50 cursor-pointer"
+                className="btn-orange inline-flex items-center justify-center gap-2 px-6 py-3 text-sm disabled:opacity-50 cursor-pointer"
               >
                 <Zap className="h-4 w-4" />
                 {scanning ? 'Validating…' : 'Verify Pass'}
@@ -154,14 +154,14 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
               <div
                 className={`rounded-2xl border p-4 flex items-start gap-3 ${
                   lastResult.scan.status === 'GRANTED'
-                    ? 'border-[#86DC1A]/50 bg-[#86DC1A]/15 text-emerald-50'
+                    ? 'border-[#EB8A2E]/50 bg-[#EB8A2E]/15 text-emerald-50'
                     : lastResult.scan.status === 'DUPLICATE'
                       ? 'border-amber-400/50 bg-amber-400/15 text-amber-100'
                       : 'border-rose-400/50 bg-rose-500/15 text-rose-100'
                 }`}
               >
                 {lastResult.scan.status === 'GRANTED' ? (
-                  <CheckCircle2 className="h-6 w-6 text-[#A8F542] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-6 w-6 text-[#F8DF8B] shrink-0 mt-0.5" />
                 ) : lastResult.scan.status === 'DUPLICATE' ? (
                   <AlertTriangle className="h-6 w-6 text-amber-300 shrink-0 mt-0.5" />
                 ) : (
@@ -179,17 +179,17 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
               </div>
             ) : (
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4 text-xs text-emerald-100/80">
-                Click any active Bokaro pass on the right for an instant scan test. Every check-in streams to Kafka <code className="font-mono text-[#A8F542]">gate_entry_scans</code>.
+                Click any active Bokaro pass on the right for an instant scan test. Every check-in streams to Kafka <code className="font-mono text-[#F8DF8B]">gate_entry_scans</code>.
               </div>
             )}
           </div>
 
-          <div className="card-elevated rounded-3xl p-6 space-y-4">
+          <div className="card-surface rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-extrabold text-[#0D2114]">Recent Turnstile Scans</h2>
               <button
                 onClick={loadLists}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#14532D] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#114027] hover:underline cursor-pointer"
               >
                 <RefreshCw className="h-3 w-3" /> Refresh
               </button>
@@ -217,7 +217,7 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             s.status === 'GRANTED'
-                              ? 'bg-[#DCF7A8] text-[#143D1D]'
+                              ? 'bg-[#FFF4E8] text-[#8C4507]'
                               : s.status === 'DUPLICATE'
                                 ? 'bg-amber-100 text-amber-800'
                                 : 'bg-rose-100 text-rose-800'
@@ -235,13 +235,13 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
           </div>
         </div>
 
-        <div className="lg:col-span-5 card-elevated rounded-3xl p-6 space-y-4">
+        <div className="lg:col-span-5 card-surface rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-extrabold text-[#0D2114]">Active Passes</h2>
               <p className="text-xs text-[#52695B]">One-click test check-in</p>
             </div>
-            <span className="rounded-full bg-[#DCF7A8] px-3 py-1 font-mono text-xs font-bold text-[#143D1D]">
+            <span className="rounded-full bg-[#FFF4E8] px-3 py-1 font-mono text-xs font-bold text-[#8C4507]">
               {pendingBookings.length} open
             </span>
           </div>
@@ -259,7 +259,7 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
                       <span className="font-mono text-xs font-bold text-[#0D2114]">{b.booking_id}</span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          checked ? 'bg-slate-200 text-slate-700' : 'bg-[#DCF7A8] text-[#143D1D]'
+                          checked ? 'bg-slate-200 text-slate-700' : 'bg-[#FFF4E8] text-[#8C4507]'
                         }`}
                       >
                         {b.status}
@@ -276,7 +276,7 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
                     className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer ${
                       checked
                         ? 'border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                        : 'btn-lime-pill'
+                        : 'btn-orange'
                     }`}
                   >
                     {checked ? 'Re-scan' : 'Scan'}

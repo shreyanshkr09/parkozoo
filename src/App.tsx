@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
-import type { DashboardMetrics, GateInfo, NavTab, ParkZone, ParkZoneId } from './types';
+import type { DashboardMetrics, GateInfo, NavTab, ParkZone } from './types';
 import { Navbar } from './components/Navbar';
-import { OverviewPage } from './components/OverviewPage';
+import { Footer } from './components/Footer';
+import { OverviewPage, type BookingPrefill } from './components/OverviewPage';
 import { BookPassPage } from './components/BookPassPage';
 import { GateScannerPage } from './components/GateScannerPage';
 import { OperationsPage } from './components/OperationsPage';
@@ -14,7 +15,8 @@ export default function App() {
   const [zones, setZones] = useState<ParkZone[]>([]);
   const [gates, setGates] = useState<GateInfo[]>([]);
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
-  const [bookingZone, setBookingZone] = useState<ParkZoneId>('jn-zoo');
+  const [loading, setLoading] = useState(true);
+  const [prefill, setPrefill] = useState<BookingPrefill>({ zone: 'jn-zoo' });
   const [error, setError] = useState<string | null>(null);
 
   const refreshMetrics = useCallback(async () => {
@@ -24,6 +26,8 @@ export default function App() {
       setError(null);
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -41,8 +45,8 @@ export default function App() {
     return () => clearInterval(timer);
   }, [refreshMetrics]);
 
-  const handleBookZone = (zone: ParkZoneId) => {
-    setBookingZone(zone);
+  const handleBookWithPrefill = (next: BookingPrefill) => {
+    setPrefill(next);
     setActiveTab('book');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -58,7 +62,7 @@ export default function App() {
   const isHome = activeTab === 'overview';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6FAF2] text-[#102618]">
+    <div className="min-h-screen flex flex-col bg-[#F6FAF7] text-[#0E2618]">
       <Navbar
         activeTab={activeTab}
         onSelect={handleSelectTab}
@@ -66,18 +70,19 @@ export default function App() {
         avgWaitMin={metrics?.kpis.avgWaitMin ?? 4.8}
       />
 
-      <main className={isHome ? 'flex-1 w-full' : 'flex-1 mx-auto w-full max-w-7xl px-4 sm:px-8 pt-6'}>
+      <main className={isHome ? 'flex-1 w-full' : 'flex-1 mx-auto w-full max-w-7xl px-4 sm:px-8 pt-24'}>
         {error && (
-          <div className="mx-auto max-w-7xl mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-            API connection error: {error}
+          <div className="mx-auto max-w-7xl mb-5 rounded-2xl border border-[#F5D5B2] bg-[#FFF4E8] px-4 py-3 text-xs font-medium text-[#8C4507]">
+            Notice: {error}
           </div>
         )}
 
         {activeTab === 'overview' && (
           <OverviewPage
             metrics={metrics}
+            loading={loading}
             onNavigate={handleSelectTab}
-            onBookZone={handleBookZone}
+            onBookWithPrefill={handleBookWithPrefill}
           />
         )}
 
@@ -85,7 +90,7 @@ export default function App() {
           <BookPassPage
             zones={zones}
             gates={gates}
-            initialZone={bookingZone}
+            prefill={prefill}
             onBookingCreated={refreshMetrics}
             onNavigate={handleSelectTab}
           />
@@ -104,16 +109,7 @@ export default function App() {
         {activeTab === 'contribute' && <ContributePage />}
       </main>
 
-      <footer className="bg-[#0A2013] py-8 text-emerald-100/75 no-print">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-          <span>
-            <strong className="text-white">Parkozoo</strong> — Queue-less Parks &amp; Zoo · Open-Source Portfolio Project
-          </span>
-          <span className="font-mono text-[11px]">
-            OLake · Apache Kafka · S3/MinIO · <span className="text-[#86DC1A]">Iceberg &amp; Parquet</span>
-          </span>
-        </div>
-      </footer>
+      <Footer onNavigate={handleSelectTab} />
     </div>
   );
 }
