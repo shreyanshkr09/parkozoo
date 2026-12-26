@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, Copy, GitBranch, GitPullRequest, Sparkles, Terminal } from 'lucide-react';
 
-const ISSUE_TEMPLATE = `## Project Proposal: GateFlow Bokaro — Queue-Less Park & Zoo Entry powered by OLake
+const ISSUE_TEMPLATE = `## Feature Proposal: GateFlow Bokaro — Queue-Less Park & Zoo Entry powered by OLake
 
 ### Problem Statement
-Weekend crowds at Jawaharlal Nehru Biological Park (Sector 4), City Park (Sector 3), and Garga Dam in Bokaro Steel City create long ticket-counter lines for entry passes and ride tickets (Bull Ride, Boat Riding, Rope Ascending, Toy Train).
+Weekend crowds at Jawaharlal Nehru Biological Park (Sector 4), City Park (Sector 3), Garga Dam, and Surya Surovar Park (Sector 1, near Judge Colony & Camp 2) in Bokaro Steel City create long ticket-counter lines for entry passes and ride tickets (Bull Ride, Boat Riding, Rope Ascending, Toy Train).
 
 ### Solution
 1. **Queue-Less Timed Booking Web App** — ₹20 parks, ₹30 Bokaro Zoo, optional rides add-on, instant scannable QR pass.
@@ -37,18 +37,18 @@ export const ContributePage: React.FC = () => {
     <div className="pb-20 space-y-6">
       <div className="panel-forest rounded-3xl p-8 sm:p-10 space-y-4 shadow-xl">
         <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-[#A8F542]">
-          <Sparkles className="h-3.5 w-3.5" /> Social Winter of Code · GitHub Ready
+          <Sparkles className="h-3.5 w-3.5" /> Open-Source Portfolio · GitHub Ready
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold">Publish &amp; Contribute</h1>
         <p className="max-w-2xl text-sm text-emerald-100/80">
-          Your repository includes production-ready OLake configs, Docker Compose, a portfolio-grade README inspired by your KisaanSetu V3 project, and starter SWoC issues.
+          This repository includes production-ready OLake configs, Docker Compose, a comprehensive README, and starter roadmap issues ready for GitHub.
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
-          <a href="https://www.swoc.in/projects" target="_blank" rel="noreferrer" className="btn-lime-pill inline-flex items-center gap-1.5 px-5 py-2.5 text-xs">
-            SWoC Projects <ArrowRight className="h-3.5 w-3.5" />
-          </a>
-          <a href="https://github.com/datazip-inc/olake-go" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/25">
+          <a href="https://github.com/datazip-inc/olake-go" target="_blank" rel="noreferrer" className="btn-lime-pill inline-flex items-center gap-1.5 px-5 py-2.5 text-xs">
             OLake Go Repo <ArrowRight className="h-3.5 w-3.5" />
+          </a>
+          <a href="https://olake.io/docs" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/25">
+            OLake Docs <ArrowRight className="h-3.5 w-3.5" />
           </a>
         </div>
       </div>
@@ -74,7 +74,7 @@ export const ContributePage: React.FC = () => {
       <div className="card-elevated rounded-3xl p-6 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-extrabold text-[#0D2114] flex items-center gap-2">
-            <GitBranch className="h-4 w-4 text-[#14532D]" /> 2. GitHub Issue Proposal
+            <GitBranch className="h-4 w-4 text-[#14532D]" /> 2. GitHub Feature Issue Template
           </h2>
           <button onClick={() => copyText(ISSUE_TEMPLATE, 'issue')} className="btn-lime-pill inline-flex items-center gap-1.5 px-4 py-1.5 text-xs cursor-pointer">
             {copied === 'issue' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}

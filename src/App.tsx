@@ -107,7 +107,7 @@ export default function App() {
       <footer className="bg-[#0A2013] py-8 text-emerald-100/75 no-print">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
           <span>
-            <strong className="text-white">GateFlow Bokaro</strong> — Queue-less Parks &amp; Zoo · Built for Social Winter of Code (SWoC)
+            <strong className="text-white">GateFlow Bokaro</strong> — Queue-less Parks &amp; Zoo · Open-Source Portfolio Project
           </span>
           <span className="font-mono text-[11px]">
             OLake · Apache Kafka · S3/MinIO · <span className="text-[#86DC1A]">Iceberg &amp; Parquet</span>

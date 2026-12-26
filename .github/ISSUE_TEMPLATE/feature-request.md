@@ -1,7 +1,7 @@
 ---
-name: Feature or SWoC Contribution
-about: Propose a new feature, OLake pipeline enhancement, or SWoC task
-title: "[SWoC] "
+name: Feature Request
+about: Propose a new feature or OLake pipeline enhancement for GateFlow Bokaro
+title: "[Feature] "
 labels: enhancement
 ---
 

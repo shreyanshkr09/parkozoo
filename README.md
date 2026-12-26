@@ -4,7 +4,7 @@
 
 A full-stack, queue-less park & zoo ticketing platform for **Bokaro Steel City, Jharkhand** — powered by an **OLake (Apache Kafka + S3 → Apache Iceberg & Parquet)** data lakehouse pipeline to monitor, predict, and relieve weekend entry congestion in real time.
 
-Built as an open-source portfolio & **Social Winter of Code (SWoC)** project.
+Built as an open-source portfolio project showcasing full-stack architecture and modern data engineering.
 
 ![GateFlow Bokaro Hero](./public/images/hero-bokaro.jpg)
 
@@ -52,7 +52,7 @@ On weekends, holidays, and winter picnic seasons, families visiting Bokaro's fla
 | **Jawaharlal Nehru Biological Park (Zoo)** | Sector 4 | **₹30** | ₹15 / ₹15 | Boat Riding (₹50) · Bull Ride (₹40) · Mowgli Express (₹20) |
 | **City Park** | Sector 3 | **₹20** | ₹10 / ₹10 | Boat Riding (₹50) · Bull Ride (₹40) · Rope Ascending (₹60) |
 | **Garga Dam Eco Park** | NH-23 Outskirts | **₹20** | ₹10 / ₹10 | Boat Riding (₹50) · Rope Ascending (₹60) |
-| **Surya Surovar Park** | Sector 1 | **₹20** | ₹10 / ₹10 | Bull Ride (₹40) · Rope Ascending (₹60) · Boat Riding (₹50) |
+| **Surya Surovar Park** | Sector 1 (Near Judge Colony & Camp 2) | **₹20** | ₹10 / ₹10 | Bull Ride (₹40) · Rope Ascending (₹60) · Boat Riding (₹50) · *Open 11:00 AM – 8:00 PM* |
 
 ---
 
@@ -240,15 +240,15 @@ This repo is pre-configured for **Vercel** (`vercel.json` + serverless `api/inde
 
 ---
 
-## 🤝 Contributing (SWoC)
+## 🤝 Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) and `.github/ISSUE_TEMPLATE/swoc-contribution.md` for contribution steps and good first issues.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and `.github/ISSUE_TEMPLATE/feature-request.md` for contribution steps and good first issues.
 
 ---
 
 ## 👨‍💻 Author
 
-**Shreyansh Kumar** — Creator & Contributor (Social Winter of Code)  
+**Shreyansh Kumar** — Creator & Developer  
 *Inspired by real weekend queues in Bokaro Steel City, Jharkhand.*
 
 ## License

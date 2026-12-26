@@ -1,4 +1,4 @@
-# Contributing to GateFlow (SWoC)
+# Contributing to GateFlow Bokaro
 
 Thank you for contributing to **GateFlow**! We welcome pull requests covering UI enhancements, QR scanning, live Kafka/S3 integrations, **OLake Go** pipelines, and **Apache Iceberg / Parquet** analytics.
 

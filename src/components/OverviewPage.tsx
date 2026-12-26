@@ -338,8 +338,16 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ metrics, onNavigate,
                   <div className="p-4 space-y-3">
                     <div>
                       <h3 className="font-display text-xl font-extrabold text-[#0D2114]">{zone.name}</h3>
-                      <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#52695B]">
-                        <MapPin className="h-3.5 w-3.5 text-[#14532D]" /> {zone.sector}, Bokaro Steel City
+                      <p className="mt-1 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#52695B]">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5 text-[#14532D]" /> {zone.sector}, Bokaro Steel City
+                          {zone.landmark ? ` · ${zone.landmark}` : ''}
+                        </span>
+                        {zone.hours && (
+                          <span className="inline-flex items-center gap-1 text-[#2E5E12]">
+                            <Clock className="h-3 w-3" /> {zone.hours}
+                          </span>
+                        )}
                       </p>
                     </div>
 

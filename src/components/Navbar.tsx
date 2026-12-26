@@ -14,7 +14,7 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string }> = [
   { id: 'scanner', label: 'Gate Scanner' },
   { id: 'operations', label: 'Operations' },
   { id: 'pipeline', label: 'OLake' },
-  { id: 'contribute', label: 'SWoC' },
+  { id: 'contribute', label: 'GitHub' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCount, avgWaitMin }) => {

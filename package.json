@@ -1,7 +1,7 @@
 {
   "name": "gateflow-olake",
   "version": "1.0.0",
-  "description": "Queue-less zoo & park entry platform powered by OLake (Kafka + S3 -> Apache Iceberg & Parquet) — built for SWoC",
+  "description": "Queue-less zoo & park entry platform powered by OLake (Kafka + S3 -> Apache Iceberg & Parquet)",
   "private": true,
   "type": "module",
   "scripts": {

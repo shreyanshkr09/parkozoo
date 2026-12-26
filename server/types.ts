@@ -16,6 +16,8 @@ export interface ParkZone {
   category: 'ZOO' | 'PARK';
   name: string;
   sector: string;
+  landmark?: string;
+  hours?: string;
   tagline: string;
   description: string;
   capacityPerSlot: number;
