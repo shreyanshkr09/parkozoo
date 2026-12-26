@@ -223,6 +223,12 @@ duckdb -c ".read olake/verify_iceberg.sql"
 
 ---
 
+### Option 3: Public Deployment (Vercel + Supabase)
+
+This repo is pre-configured for **Vercel** (`vercel.json` + serverless `api/index.ts`) and **Supabase PostgreSQL** (`supabase/schema.sql`). See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for the 4-step launch guide.
+
+---
+
 ## 🔮 Future Scope
 
 - 📷 **Live Camera QR Scanning** (`html5-qrcode`) for mobile turnstile staff

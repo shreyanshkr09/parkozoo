@@ -1,9 +1,12 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { parquetWriteBuffer } from 'hyparquet-writer';
 import type { LakehouseState, WriterMode } from './types.js';
 
-export const WAREHOUSE_ROOT = path.resolve(process.cwd(), 'warehouse');
+export const WAREHOUSE_ROOT = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'gateflow-warehouse')
+  : path.resolve(process.cwd(), 'warehouse');
 
 interface ColumnInput {
   name: string;

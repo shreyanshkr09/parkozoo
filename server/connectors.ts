@@ -1,7 +1,13 @@
 import net from 'node:net';
+import { probeSupabase } from './supabaseClient.js';
 
 export interface ConnectorStatus {
-  mode: 'LOCAL_ENGINE' | 'LIVE_DOCKER';
+  mode: 'LOCAL_ENGINE' | 'SUPABASE_CLOUD' | 'LIVE_DOCKER';
+  supabase: {
+    configured: boolean;
+    reachable: boolean;
+    url: string;
+  };
   kafka: {
     configured: boolean;
     brokers: string;
@@ -60,15 +66,17 @@ export async function probeConnectors(): Promise<ConnectorStatus> {
   const s3Target = s3Endpoint ? parseHostPort(s3Endpoint, 9000) : null;
   const icebergTarget = icebergUrl ? parseHostPort(icebergUrl, 8181) : null;
 
-  const [kafkaOk, s3Ok, icebergOk] = await Promise.all([
+  const [kafkaOk, s3Ok, icebergOk, supabase] = await Promise.all([
     kafkaTarget ? checkTcp(kafkaTarget.host, kafkaTarget.port) : Promise.resolve(false),
     s3Target ? checkTcp(s3Target.host, s3Target.port) : Promise.resolve(false),
     icebergTarget ? checkTcp(icebergTarget.host, icebergTarget.port) : Promise.resolve(false),
+    probeSupabase(),
   ]);
 
-  const anyLive = kafkaOk || s3Ok || icebergOk;
+  const anyDocker = kafkaOk || s3Ok || icebergOk;
   return {
-    mode: anyLive ? 'LIVE_DOCKER' : 'LOCAL_ENGINE',
+    mode: anyDocker ? 'LIVE_DOCKER' : supabase.reachable ? 'SUPABASE_CLOUD' : 'LOCAL_ENGINE',
+    supabase,
     kafka: {
       configured: Boolean(kafkaBrokers),
       brokers: kafkaBrokers || 'kafka:9092 (local WAL buffer)',

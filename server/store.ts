@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import type {
@@ -28,8 +29,11 @@ import {
 } from './seedData.js';
 import { materializeWarehouseSnapshot } from './parquetWriter.js';
 import { HttpError } from './validation.js';
+import { syncStateToSupabase } from './supabaseClient.js';
 
-const DATA_DIR = path.resolve(process.cwd(), 'server', 'data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'gateflow-data')
+  : path.resolve(process.cwd(), 'server', 'data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
 
 function randId(prefix: string, len = 6): string {
@@ -426,8 +430,13 @@ class GateFlowStore {
   }
 
   private persist(): void {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(STORE_PATH, JSON.stringify(this.state, null, 2));
+    try {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+      fs.writeFileSync(STORE_PATH, JSON.stringify(this.state, null, 2));
+    } catch {
+      // Read-only fallback safe on serverless platforms
+    }
+    void syncStateToSupabase(this.state);
   }
 
   getState(): LakehouseState {
