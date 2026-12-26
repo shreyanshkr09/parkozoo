@@ -87,8 +87,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
     <div className="pb-20 space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#B85E0B]">Bokaro Command Center</p>
-          <h1 className="mt-1 font-hero text-3xl sm:text-4xl font-extrabold text-[#0D2114]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#5E9E12]">Bokaro Command Center</p>
+          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-[#0D2114]">
             Live Congestion &amp; Operations
           </h1>
         </div>
@@ -104,14 +104,14 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
           <button
             onClick={() => triggerBurst('rebalance')}
             disabled={busyAction !== null}
-            className="btn-orange inline-flex items-center gap-1.5 px-4 py-2.5 text-xs disabled:opacity-60 cursor-pointer"
+            className="btn-lime-pill inline-flex items-center gap-1.5 px-4 py-2.5 text-xs disabled:opacity-60 cursor-pointer"
           >
             <Scale className="h-3.5 w-3.5" />
             {busyAction === 'rebalance' ? 'Balancing…' : 'Smart Rebalance'}
           </button>
           <button
             onClick={() => onRefresh()}
-            className="inline-flex items-center justify-center rounded-full border border-[#DCE6DD] bg-white px-3.5 py-2.5 text-[#114027] hover:bg-[#F2F8F4] cursor-pointer"
+            className="inline-flex items-center justify-center rounded-full border border-[#DCE6DD] bg-white px-3.5 py-2.5 text-[#14532D] hover:bg-[#F2F9EB] cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" />
           </button>
@@ -128,13 +128,13 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.label} className="card-surface rounded-3xl p-5 flex items-start justify-between">
+            <div key={item.label} className="card-elevated rounded-3xl p-5 flex items-start justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#5A7061]">{item.label}</p>
-                <p className="mt-2 font-hero text-3xl font-extrabold text-[#0D2114]">{item.value}</p>
+                <p className="mt-2 font-display text-3xl font-extrabold text-[#0D2114]">{item.value}</p>
                 <p className="mt-1 text-xs text-[#5A7061]">{item.sub}</p>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFF4E8] text-[#114027]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EFFBE0] text-[#14532D]">
                 <Icon className="h-5 w-5" />
               </div>
             </div>
@@ -150,7 +150,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
               ? 'border-rose-200 bg-rose-50 text-rose-950'
               : rec.severity === 'WARNING'
                 ? 'border-amber-200 bg-amber-50 text-amber-950'
-                : 'border-[#F5D5B2] bg-[#F2F8F4] text-[#8C4507]';
+                : 'border-[#BBE583] bg-[#F2F9EB] text-[#143D1D]';
           return (
             <div key={rec.id} className={`rounded-2xl border p-4 flex items-start gap-3 ${style}`}>
               <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 opacity-80" />
@@ -172,7 +172,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
 
       {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 card-surface rounded-3xl p-6 space-y-4">
+        <div className="lg:col-span-7 card-elevated rounded-3xl p-6 space-y-4">
           <div>
             <h2 className="text-base font-extrabold text-[#0D2114]">Wait Time: Counter Line vs. GateFlow QR</h2>
             <p className="text-xs text-[#5A7061]">Minutes waiting per hourly entry slot</p>
@@ -186,8 +186,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
                     <stop offset="95%" stopColor="#E11D48" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="qrGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#114027" stopOpacity={0.32} />
-                    <stop offset="95%" stopColor="#114027" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#14532D" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#14532D" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E4EFE5" />
@@ -196,13 +196,13 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
                 <Tooltip contentStyle={{ borderRadius: '14px', border: '1px solid #DCE6DD', fontSize: '12px' }} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 <Area type="monotone" dataKey="walkinWait" name="Counter Line (min)" stroke="#E11D48" strokeWidth={2} fill="url(#walkinGrad)" />
-                <Area type="monotone" dataKey="qrWait" name="GateFlow QR (min)" stroke="#114027" strokeWidth={2.5} fill="url(#qrGrad)" />
+                <Area type="monotone" dataKey="qrWait" name="GateFlow QR (min)" stroke="#14532D" strokeWidth={2.5} fill="url(#qrGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-5 card-surface rounded-3xl p-6 space-y-4">
+        <div className="lg:col-span-5 card-elevated rounded-3xl p-6 space-y-4">
           <div>
             <h2 className="text-base font-extrabold text-[#0D2114]">Live Gate Load (%)</h2>
             <p className="text-xs text-[#5A7061]">Bokaro entrance utilization</p>
@@ -223,7 +223,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
                           ? '#E11D48'
                           : entry.status === 'BUSY'
                             ? '#D97706'
-                            : '#114027'
+                            : '#14532D'
                       }
                     />
                   ))}
@@ -238,18 +238,18 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
       <div className="panel-forest rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EB8A2E] text-[#FFFFFF]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#86DC1A] text-[#0D2615]">
               <Terminal className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-hero text-xl font-extrabold">Lakehouse SQL Explorer</h2>
+              <h2 className="font-display text-xl font-extrabold">Lakehouse SQL Explorer</h2>
               <p className="text-xs text-emerald-100/75">Query synced Iceberg / Parquet tables directly</p>
             </div>
           </div>
           {queryResult && (
             <div className="flex items-center gap-2 font-mono text-[11px]">
               <span className="rounded-full bg-white/10 px-3 py-1">{queryResult.rowCount} rows</span>
-              <span className="rounded-full bg-[#EB8A2E]/20 px-3 py-1 text-[#F8DF8B]">{queryResult.executionMs} ms</span>
+              <span className="rounded-full bg-[#86DC1A]/20 px-3 py-1 text-[#A8F542]">{queryResult.executionMs} ms</span>
             </div>
           )}
         </div>
@@ -261,7 +261,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
               onClick={() => executeQuery(p.sql, p.id)}
               className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
                 queryResult?.queryId === p.id
-                  ? 'bg-[#EB8A2E] text-[#FFFFFF]'
+                  ? 'bg-[#86DC1A] text-[#0D2615]'
                   : 'bg-white/10 text-emerald-50 hover:bg-white/20'
               }`}
             >
@@ -278,12 +278,12 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
               onChange={(e) => setSql(e.target.value)}
               rows={7}
               spellCheck={false}
-              className="w-full rounded-2xl border border-white/15 bg-[#08190E] p-4 font-mono text-xs leading-relaxed text-emerald-50 outline-none focus:border-[#EB8A2E] slim-scroll"
+              className="w-full rounded-2xl border border-white/15 bg-[#08190E] p-4 font-mono text-xs leading-relaxed text-emerald-50 outline-none focus:border-[#86DC1A] slim-scroll"
             />
             <button
               onClick={() => executeQuery()}
               disabled={runningQuery}
-              className="btn-orange inline-flex items-center gap-2 px-5 py-2.5 text-xs disabled:opacity-60 cursor-pointer"
+              className="btn-lime-pill inline-flex items-center gap-2 px-5 py-2.5 text-xs disabled:opacity-60 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5" />
               {runningQuery ? 'Executing…' : 'Run Query'}
@@ -294,7 +294,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({ metrics, onRefre
             <div className="overflow-x-auto max-h-64 slim-scroll">
               {queryResult && queryResult.rows.length > 0 && (
                 <table className="w-full text-left font-mono text-xs">
-                  <thead className="sticky top-0 bg-[#12331F] text-[#F8DF8B]">
+                  <thead className="sticky top-0 bg-[#12331F] text-[#A8F542]">
                     <tr>
                       {queryResult.columns.map((col) => (
                         <th key={col} className="px-3.5 py-2.5 whitespace-nowrap border-b border-white/10">

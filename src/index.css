@@ -1,104 +1,56 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-hero: "Fredoka", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-
-  --color-forest-950: #0B2918;
-  --color-forest-900: #114027;
-  --color-forest-800: #185534;
-  --color-forest-700: #226D44;
-  --color-forest-50: #F2F8F4;
-  --color-forest-border: #DCE7DF;
-
-  --color-amber-brand: #EB8A2E;
-  --color-amber-hover: #D9771A;
-  --color-amber-cream: #F8DF8B;
-  --color-amber-soft: #FFF4E8;
-  --color-amber-border: #F5D5B2;
+  --color-forest-deep: #0E2B1A;
+  --color-forest-nav: #14532D;
+  --color-forest-pill: #1D6438;
+  --color-lime-pop: #86DC1A;
+  --color-lime-hover: #9BF02B;
+  --color-mint-bg: #F2F9EB;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #F6FAF7;
-    color: #0E2618;
+    background-color: #FFFFFF;
+    color: #102618;
     font-family: var(--font-sans);
   }
   body {
-    background-color: #F6FAF7;
-    color: #0E2618;
-    overflow-x: hidden;
+    background-color: #FFFFFF;
+    color: #102618;
   }
-}
-
-.font-hero {
-  font-family: var(--font-hero);
 }
 
 .font-display {
   font-family: var(--font-display);
 }
 
-.btn-forest {
-  background-color: #114027;
-  color: #FFFFFF;
+.btn-lime-pill {
+  background-color: #86DC1A;
+  color: #0D2615;
   font-weight: 700;
   border-radius: 9999px;
-  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
-.btn-forest:hover {
-  background-color: #185534;
+.btn-lime-pill:hover {
+  background-color: #9BF02B;
   transform: translateY(-1px);
-  box-shadow: 0 10px 22px -8px rgba(17, 64, 39, 0.45);
+  box-shadow: 0 8px 20px -6px rgba(134, 220, 26, 0.55);
 }
 
-.btn-orange {
-  background-color: #EB8A2E;
-  color: #FFFFFF;
-  font-weight: 700;
-  border-radius: 9999px;
-  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
-}
-.btn-orange:hover {
-  background-color: #D9771A;
-  transform: translateY(-1px);
-  box-shadow: 0 10px 22px -8px rgba(235, 138, 46, 0.5);
-}
-
-.card-surface {
+.card-elevated {
   background: #FFFFFF;
-  border: 1px solid #DCE7DF;
-  box-shadow: 0 2px 6px rgba(11, 41, 24, 0.03), 0 12px 28px -18px rgba(11, 41, 24, 0.14);
-}
-
-.card-lift {
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease;
-}
-.card-lift:hover {
-  transform: translateY(-4px);
-  border-color: #B8D4C0;
-  box-shadow: 0 18px 36px -16px rgba(11, 41, 24, 0.22);
+  border: 1px solid #DFEAE0;
+  box-shadow: 0 4px 20px -8px rgba(14, 43, 26, 0.08);
 }
 
 .panel-forest {
-  background: linear-gradient(145deg, #0B2918 0%, #114027 65%, #164C2F 100%);
+  background: #0F2B1A;
   color: #FFFFFF;
-}
-
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-up {
-  animation: fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-fade-up-delay {
-  animation: fade-up 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
 @keyframes pulse-soft {
@@ -110,17 +62,6 @@
   animation: pulse-soft 2s ease-in-out infinite;
 }
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.skeleton {
-  background: linear-gradient(90deg, #E8F0EB 25%, #F4F8F5 50%, #E8F0EB 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
-
 .slim-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -129,11 +70,11 @@
   background: transparent;
 }
 .slim-scroll::-webkit-scrollbar-thumb {
-  background: rgba(235, 138, 46, 0.35);
+  background: rgba(134, 220, 26, 0.35);
   border-radius: 9999px;
 }
 .slim-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(235, 138, 46, 0.65);
+  background: rgba(134, 220, 26, 0.65);
 }
 
 @media print {
@@ -145,6 +86,6 @@
   }
   .print-pass {
     box-shadow: none !important;
-    border: 2px solid #114027 !important;
+    border: 2px solid #0F2B1A !important;
   }
 }

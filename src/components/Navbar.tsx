@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Menu, Trees, X } from 'lucide-react';
 import type { NavTab } from '../types';
 
@@ -11,52 +11,35 @@ interface NavbarProps {
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string }> = [
   { id: 'overview', label: 'Home' },
-  { id: 'book', label: 'Tickets' },
   { id: 'scanner', label: 'Gate Scanner' },
   { id: 'operations', label: 'Operations' },
   { id: 'pipeline', label: 'OLake' },
-  { id: 'contribute', label: 'SWoC' },
+  { id: 'contribute', label: 'GitHub' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCount, avgWaitMin }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const isOverlay = activeTab === 'overview' && !scrolled;
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 no-print ${
-        isOverlay
-          ? 'bg-transparent py-4'
-          : 'bg-[#0E331F]/95 py-2.5 shadow-lg shadow-[#0B2918]/20 backdrop-blur-md border-b border-white/10'
-      }`}
-    >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 sm:px-8">
-        {/* Brand Mark */}
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 no-print">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between rounded-2xl bg-[#14532D]/95 px-5 sm:px-7 text-white shadow-lg shadow-[#0B2B17]/20 backdrop-blur-md">
+        {/* Brand */}
         <button
           onClick={() => onSelect('overview')}
           className="flex items-center gap-2.5 text-left cursor-pointer group"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EB8A2E] text-white shadow-md shadow-black/20 transition-transform duration-200 group-hover:scale-105">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#86DC1A] text-[#0D2615] transition-transform group-hover:scale-105">
             <Trees className="h-5 w-5" />
           </div>
           <div className="leading-tight">
-            <span className="font-hero text-lg font-bold tracking-wide text-white">PARKOZOO</span>
-            <p className="hidden sm:block text-[10px] font-medium text-emerald-100/80 -mt-0.5">
-              Parks, Zoo &amp; Rides
+            <span className="font-display text-base font-extrabold tracking-tight text-white">Parkozoo</span>
+            <p className="hidden sm:block text-[10px] font-medium tracking-wider text-emerald-200 uppercase">
+              Queue-Less · OLake
             </p>
           </div>
         </button>
 
-        {/* Centered Nav Links */}
+        {/* Centered Nav Links matching screenshot 1 */}
         <nav className="hidden lg:flex items-center gap-7">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
@@ -64,16 +47,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCou
               <button
                 key={item.id}
                 onClick={() => onSelect(item.id)}
-                className={`relative py-1 text-sm font-semibold transition-colors cursor-pointer ${
-                  active ? 'text-[#F8DF8B]' : 'text-white/85 hover:text-white'
+                className={`relative text-sm font-semibold transition-colors cursor-pointer ${
+                  active ? 'text-[#A8F542]' : 'text-white/90 hover:text-[#A8F542]'
                 }`}
               >
                 {item.label}
-                {active && (
-                  <span className="absolute -bottom-1 left-0 right-0 h-0.5 rounded-full bg-[#EB8A2E]" />
-                )}
                 {item.id === 'pipeline' && unsyncedCount > 0 && (
-                  <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#EB8A2E] px-1 font-mono text-[10px] font-bold text-white">
+                  <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#86DC1A] px-1 font-mono text-[10px] font-bold text-[#0D2615]">
                     {unsyncedCount}
                   </span>
                 )}
@@ -82,28 +62,27 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCou
           })}
         </nav>
 
-        {/* Right Status + Orange CTA */}
+        {/* Right Live Indicator + Lime Pill CTA matching screenshot 1 */}
         <div className="flex items-center gap-3">
           <button
             onClick={() => onSelect('operations')}
-            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1.5 text-xs font-semibold text-white border border-white/15 hover:bg-white/20 transition-colors cursor-pointer backdrop-blur-sm"
-            title="Live average QR wait time"
+            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
           >
-            <span className="h-2 w-2 rounded-full bg-[#EB8A2E] animate-pulse-soft" />
+            <span className="h-2 w-2 rounded-full bg-[#86DC1A] animate-pulse-soft" />
             <span>{avgWaitMin}m wait</span>
           </button>
 
           <button
             onClick={() => onSelect('book')}
-            className="btn-orange hidden sm:inline-flex items-center px-5 py-2 text-sm cursor-pointer"
+            className="btn-lime-pill hidden sm:inline-flex items-center px-5 py-2 text-sm cursor-pointer"
           >
-            Book Tickets
+            Book Now
           </button>
 
           <button
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/12 text-white border border-white/15 lg:hidden cursor-pointer"
-            aria-label="Toggle navigation menu"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white lg:hidden cursor-pointer"
+            aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -112,37 +91,29 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCou
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="mx-4 mt-3 rounded-2xl bg-[#0B2918]/98 p-4 text-white shadow-2xl border border-white/10 backdrop-blur-lg lg:hidden space-y-1.5 animate-fade-up">
-          {NAV_ITEMS.map((item) => {
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  onSelect(item.id);
-                  setMobileOpen(false);
-                }}
-                className={`flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer ${
-                  active ? 'bg-white/12 text-[#F8DF8B]' : 'text-white/90 hover:bg-white/8'
-                }`}
-              >
-                <span>{item.label}</span>
-                {item.id === 'pipeline' && unsyncedCount > 0 && (
-                  <span className="rounded-full bg-[#EB8A2E] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                    +{unsyncedCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <div className="mx-auto mt-2 max-w-7xl rounded-2xl bg-[#103E22] p-4 text-white shadow-xl lg:hidden space-y-2">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => {
+                onSelect(item.id);
+                setMobileOpen(false);
+              }}
+              className={`block w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold cursor-pointer ${
+                activeTab === item.id ? 'bg-white/15 text-[#A8F542]' : 'hover:bg-white/10'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
           <button
             onClick={() => {
               onSelect('book');
               setMobileOpen(false);
             }}
-            className="btn-orange mt-3 w-full py-3 text-sm cursor-pointer"
+            className="btn-lime-pill mt-2 w-full py-2.5 text-sm cursor-pointer"
           >
-            Book Tickets
+            Book Now
           </button>
         </div>
       )}
