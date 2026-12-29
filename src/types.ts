@@ -1,7 +1,7 @@
 export type ParkZoneId = 'jn-zoo' | 'city-park' | 'garga-dam' | 'sec11-park';
 export type GateId = 'sector4-main' | 'citypark-north' | 'garga-south' | 'east-qr-express';
 export type WriterMode = 'ICEBERG' | 'PARQUET';
-export type NavTab = 'overview' | 'book' | 'scanner' | 'operations';
+export type NavTab = 'overview' | 'book' | 'scanner' | 'operations' | 'about' | 'contact';
 
 export interface RideOption {
   id: 'bull-ride' | 'boat-riding' | 'rope-ascending' | 'toy-train';

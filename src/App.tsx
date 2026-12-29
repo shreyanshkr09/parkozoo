@@ -2,14 +2,15 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import type { DashboardMetrics, GateInfo, NavTab, ParkZone, ParkZoneId } from './types';
 import { Navbar } from './components/Navbar';
+import { Footer } from './components/Footer';
 import { OverviewPage } from './components/OverviewPage';
 import { BookPassPage } from './components/BookPassPage';
 import { GateScannerPage } from './components/GateScannerPage';
 import { OperationsPage } from './components/OperationsPage';
-import { usePreferences } from './context/PreferencesContext';
+import { AboutPage } from './components/AboutPage';
+import { ContactPage } from './components/ContactPage';
 
 export default function App() {
-  const { t } = usePreferences();
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
   const [zones, setZones] = useState<ParkZone[]>([]);
   const [gates, setGates] = useState<GateInfo[]>([]);
@@ -59,7 +60,6 @@ export default function App() {
       <Navbar
         activeTab={activeTab}
         onSelect={handleSelectTab}
-        avgWaitMin={metrics?.kpis.avgWaitMin ?? 4.8}
       />
 
       <main className={isHome ? 'flex-1 w-full' : 'flex-1 mx-auto w-full max-w-7xl px-4 sm:px-8 pt-6'}>
@@ -98,18 +98,15 @@ export default function App() {
             onNavigate={handleSelectTab}
           />
         )}
+
+        {activeTab === 'about' && (
+          <AboutPage zones={zones} onNavigate={handleSelectTab} />
+        )}
+
+        {activeTab === 'contact' && <ContactPage />}
       </main>
 
-      <footer className="bg-[#0A2013] dark:bg-[#05100A] py-8 text-emerald-100/75 no-print border-t border-white/5">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-          <span>
-            <strong className="text-white">Parkozoo</strong> — {t('footerTagline')}
-          </span>
-          <span className="text-emerald-200/75">
-            {t('footerInfo')} <strong className="text-white">₹20</strong> · {t('footerZoo')} <strong className="text-white">₹30</strong>
-          </span>
-        </div>
-      </footer>
+      <Footer onNavigate={handleSelectTab} />
     </div>
   );
 }

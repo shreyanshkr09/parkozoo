@@ -250,7 +250,10 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) and `.github/ISSUE_TEMPLATE/feature-req
 
 ## 👨‍💻 Author
 
-**Shreyansh Kumar** — Creator & Developer  
+**Shreyansh Kumar** — Creator & Full-Stack Developer  
+- GitHub: [github.com/shreyanshkr09](https://github.com/shreyanshkr09)  
+- LinkedIn: [linkedin.com/in/shreyansh-kumar-546479381](https://www.linkedin.com/in/shreyansh-kumar-546479381)  
+
 *Inspired by real weekend queues in Bokaro Steel City, Jharkhand.*
 
 ## License

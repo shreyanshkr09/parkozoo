@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
-import { Languages, Menu, Moon, Sun, Trees, X } from 'lucide-react';
+import { Languages, Menu, Moon, Sun, X } from 'lucide-react';
 import type { NavTab } from '../types';
 import { usePreferences } from '../context/PreferencesContext';
 
 interface NavbarProps {
   activeTab: NavTab;
   onSelect: (tab: NavTab) => void;
-  avgWaitMin: number;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, avgWaitMin }) => {
+export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, toggleTheme, lang, toggleLang, t } = usePreferences();
 
@@ -17,29 +16,29 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, avgWaitMin 
     { id: 'overview', label: t('navHome') },
     { id: 'operations', label: t('navCrowd') },
     { id: 'scanner', label: t('navScanner') },
+    { id: 'about', label: t('navAbout') },
+    { id: 'contact', label: t('navContact') },
   ];
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 no-print">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between rounded-2xl bg-[#14532D]/95 dark:bg-[#0D321D]/95 px-4 sm:px-7 text-white shadow-lg shadow-[#0B2B17]/20 backdrop-blur-md border border-white/10">
-        {/* Brand */}
+        {/* Brand with custom Parkozoo logo */}
         <button
           onClick={() => onSelect('overview')}
-          className="flex items-center gap-2.5 text-left cursor-pointer group"
+          className="flex items-center gap-2.5 text-left cursor-pointer group shrink-0"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#86DC1A] text-[#0D2615] transition-transform group-hover:scale-105">
-            <Trees className="h-5 w-5" />
-          </div>
-          <div className="leading-tight">
-            <span className="font-display text-base font-extrabold tracking-tight text-white">Parkozoo</span>
-            <p className="hidden sm:block text-[10px] font-medium tracking-wider text-emerald-200 uppercase">
-              {t('navBrandSub')}
-            </p>
+          <div className="flex h-11 items-center justify-center rounded-xl bg-white px-2.5 py-1 shadow-sm transition-transform group-hover:scale-105">
+            <img
+              src="/images/parkozoo-logo.png"
+              alt="Parkozoo — Explore, Book, Enjoy"
+              className="h-9 w-auto object-contain"
+            />
           </div>
         </button>
 
         {/* Centered Nav Links */}
-        <nav className="hidden lg:flex items-center gap-8">
+        <nav className="hidden lg:flex items-center gap-7">
           {navItems.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -56,9 +55,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, avgWaitMin 
           })}
         </nav>
 
-        {/* Right Controls: Language, Dark Mode, Live Wait, Book Now */}
+        {/* Right Controls: Language, Dark Mode, Book Now */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Hindi / English Toggle */}
           <button
             onClick={toggleLang}
             className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/22 transition-colors cursor-pointer border border-white/15"
@@ -69,7 +67,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, avgWaitMin 
             <span>{lang === 'en' ? 'हिं' : 'EN'}</span>
           </button>
 
-          {/* Dark / Light Mode Toggle */}
           <button
             onClick={toggleTheme}
             className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/12 text-white hover:bg-white/22 transition-colors cursor-pointer border border-white/15"
@@ -81,17 +78,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, avgWaitMin 
             ) : (
               <Sun className="h-4 w-4 text-amber-300" />
             )}
-          </button>
-
-          <button
-            onClick={() => onSelect('operations')}
-            className="hidden md:inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
-          >
-            <span className="h-2 w-2 rounded-full bg-[#86DC1A] animate-pulse-soft" />
-            <span>
-              {avgWaitMin}
-              {t('navWaitSuffix')}
-            </span>
           </button>
 
           <button
