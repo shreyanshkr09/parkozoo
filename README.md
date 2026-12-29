@@ -1,12 +1,14 @@
-# GateFlow Bokaro 🌿
+# Parkozoo 🌿
 
 > *Skip the ticket line. Ride smarter. Experience Bokaro's parks & zoo seamlessly.*
+
+**🌐 Live Demo:** **[https://parkozoo.vercel.app](https://parkozoo.vercel.app)** · **Backend:** Supabase PostgreSQL (`ap-south-1`) + Vercel Serverless
 
 A full-stack, queue-less park & zoo ticketing platform for **Bokaro Steel City, Jharkhand** — powered by an **OLake (Apache Kafka + S3 → Apache Iceberg & Parquet)** data lakehouse pipeline to monitor, predict, and relieve weekend entry congestion in real time.
 
 Built as an open-source portfolio project showcasing full-stack architecture and modern data engineering.
 
-![GateFlow Bokaro Hero](./public/images/hero-bokaro.jpg)
+![Parkozoo Hero](./public/images/hero-bokaro.jpg)
 
 ---
 
