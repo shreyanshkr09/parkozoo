@@ -6,8 +6,10 @@ import { OverviewPage } from './components/OverviewPage';
 import { BookPassPage } from './components/BookPassPage';
 import { GateScannerPage } from './components/GateScannerPage';
 import { OperationsPage } from './components/OperationsPage';
+import { usePreferences } from './context/PreferencesContext';
 
 export default function App() {
+  const { t } = usePreferences();
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
   const [zones, setZones] = useState<ParkZone[]>([]);
   const [gates, setGates] = useState<GateInfo[]>([]);
@@ -98,13 +100,13 @@ export default function App() {
         )}
       </main>
 
-      <footer className="bg-[#0A2013] py-8 text-emerald-100/75 no-print">
+      <footer className="bg-[#0A2013] dark:bg-[#05100A] py-8 text-emerald-100/75 no-print border-t border-white/5">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
           <span>
-            <strong className="text-white">Parkozoo</strong> — Queue-less Parks &amp; Zoo · Bokaro Steel City
+            <strong className="text-white">Parkozoo</strong> — {t('footerTagline')}
           </span>
           <span className="text-emerald-200/75">
-            Open daily · Instant QR entry · Parks <strong className="text-white">₹20</strong> · Zoo <strong className="text-white">₹30</strong>
+            {t('footerInfo')} <strong className="text-white">₹20</strong> · {t('footerZoo')} <strong className="text-white">₹30</strong>
           </span>
         </div>
       </footer>

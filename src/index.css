@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --color-forest-deep: #0E2B1A;
   --color-forest-nav: #14532D;
@@ -19,10 +20,19 @@
     color: #102618;
     font-family: var(--font-sans);
   }
-
+  html.dark {
+    background-color: #07160D;
+    color: #EDF7F0;
+    color-scheme: dark;
+  }
   body {
     background-color: #FFFFFF;
     color: #102618;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+  html.dark body {
+    background-color: #07160D;
+    color: #EDF7F0;
   }
 }
 
@@ -37,7 +47,6 @@
   border-radius: 9999px;
   transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
-
 .btn-lime-pill:hover {
   background-color: #9BF02B;
   transform: translateY(-1px);
@@ -48,6 +57,13 @@
   background: #FFFFFF;
   border: 1px solid #DFEAE0;
   box-shadow: 0 4px 20px -8px rgba(14, 43, 26, 0.08);
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+html.dark .card-elevated {
+  background: #0E2317;
+  border-color: #1F422D;
+  box-shadow: 0 6px 24px -10px rgba(0, 0, 0, 0.55);
 }
 
 .panel-forest {
@@ -55,18 +71,73 @@
   color: #FFFFFF;
 }
 
+html.dark .panel-forest {
+  background: #0A1E12;
+  border: 1px solid #1E3E2B;
+}
+
+/* Global smooth dark-mode harmonization for existing utility tones */
+html.dark .bg-white {
+  background-color: #0E2317;
+}
+html.dark .bg-\[\#F6FAF2\],
+html.dark .bg-\[\#F2F9EB\] {
+  background-color: #0A1B11;
+}
+html.dark .bg-\[\#F8FBF6\],
+html.dark .bg-\[\#F1F6F1\] {
+  background-color: #132D1E;
+}
+html.dark .bg-\[\#EFFBE0\],
+html.dark .bg-\[\#E9F9D2\] {
+  background-color: rgba(134, 220, 26, 0.14);
+}
+html.dark .bg-\[\#EAF2EB\] {
+  background-color: #173423;
+}
+html.dark .text-\[\#0D2114\],
+html.dark .text-\[\#102618\],
+html.dark .text-\[\#1E3628\],
+html.dark .text-\[\#23432F\] {
+  color: #EFFAF2;
+}
+html.dark .text-\[\#365441\],
+html.dark .text-\[\#355440\],
+html.dark .text-\[\#4E6657\],
+html.dark .text-\[\#52695B\],
+html.dark .text-\[\#5A7061\],
+html.dark .text-\[\#647B6B\] {
+  color: #A5C4B0;
+}
+html.dark .text-\[\#14532D\],
+html.dark .text-\[\#143D1D\],
+html.dark .text-\[\#2E5E12\] {
+  color: #A8F542;
+}
+html.dark .text-\[\#5E9E12\] {
+  color: #9EE83B;
+}
+html.dark .border-\[\#DCE6DD\],
+html.dark .border-\[\#E0EBE1\],
+html.dark .border-\[\#E6EEE7\],
+html.dark .border-\[\#EEF4EE\],
+html.dark .border-\[\#CBD8CD\] {
+  border-color: #1F422D;
+}
+html.dark .border-\[\#BBE583\],
+html.dark .border-\[\#CFE6B5\] {
+  border-color: rgba(134, 220, 26, 0.35);
+}
+html.dark .divide-\[\#EEF4EE\] > :not(:first-child) {
+  border-color: #1B3927;
+}
+html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(0.8);
+}
+
 @keyframes pulse-soft {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.45;
-    transform: scale(0.92);
-  }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.92); }
 }
 
 .animate-pulse-soft {
@@ -77,35 +148,29 @@
   width: 6px;
   height: 6px;
 }
-
 .slim-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
-
 .slim-scroll::-webkit-scrollbar-thumb {
   background: rgba(134, 220, 26, 0.35);
   border-radius: 9999px;
 }
-
 .slim-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(134, 220, 26, 0.65);
 }
 
 @media print {
-
-  header,
-  nav,
-  footer,
-  .no-print {
+  header, nav, footer, .no-print {
     display: none !important;
   }
-
   body {
     background: #FFFFFF !important;
+    color: #0D2114 !important;
   }
-
   .print-pass {
     box-shadow: none !important;
     border: 2px solid #0F2B1A !important;
+    background: #FFFFFF !important;
+    color: #0D2114 !important;
   }
 }

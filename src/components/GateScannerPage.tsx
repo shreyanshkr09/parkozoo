@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api';
 import type { BookingRecord, GateId, GateInfo, GateScanRecord } from '../types';
+import { usePreferences } from '../context/PreferencesContext';
 
 interface GateScannerPageProps {
   gates: GateInfo[];
@@ -37,6 +38,7 @@ function playBeep(ok: boolean) {
 }
 
 export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScanned }) => {
+  const { t, gateLabel } = usePreferences();
   const [selectedGate, setSelectedGate] = useState<GateId>('citypark-north');
   const [code, setCode] = useState('');
   const [soundOn, setSoundOn] = useState(true);
@@ -82,9 +84,9 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
     <div className="pb-20 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#5E9E12]">Staff Turnstile Console</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#5E9E12]">{t('scannerEyebrow')}</p>
           <h1 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-[#0D2114]">
-            Express Gate QR Scanner
+            {t('scannerTitle')}
           </h1>
         </div>
         <button
@@ -92,7 +94,7 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
           className="inline-flex items-center gap-2 rounded-full border border-[#DCE6DD] bg-white px-4 py-2 text-xs font-semibold text-[#14532D] hover:bg-[#F2F9EB] cursor-pointer"
         >
           {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[#5E9E12]" /> : <VolumeX className="h-3.5 w-3.5" />}
-          {soundOn ? 'Chime On' : 'Muted'}
+          {soundOn ? t('chimeOn') : t('muted')}
         </button>
       </div>
 
@@ -105,8 +107,8 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
                   <ScanLine className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#A8F542]">Active Turnstile</p>
-                  <p className="font-display text-lg font-extrabold">{activeGate?.name ?? selectedGate}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#A8F542]">{t('activeTurnstile')}</p>
+                  <p className="font-display text-lg font-extrabold">{activeGate ? gateLabel(activeGate.id, activeGate.name) : selectedGate}</p>
                 </div>
               </div>
 
@@ -136,7 +138,7 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
                   type="text"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="Scan QR or type Booking ID (e.g. BK-2043)"
+                  placeholder={t('scanPlaceholder')}
                   className="w-full rounded-full border border-white/20 bg-white/10 pl-10 pr-4 py-3 font-mono text-sm text-white placeholder:text-emerald-100/50 outline-none focus:border-[#86DC1A]"
                 />
               </div>
@@ -146,7 +148,7 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
                 className="btn-lime-pill inline-flex items-center justify-center gap-2 px-6 py-3 text-sm disabled:opacity-50 cursor-pointer"
               >
                 <Zap className="h-4 w-4" />
-                {scanning ? 'Validating…' : 'Verify Pass'}
+                {scanning ? t('validating') : t('verifyPass')}
               </button>
             </form>
 
@@ -179,19 +181,19 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
               </div>
             ) : (
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4 text-xs text-emerald-100/80">
-                Click any active Bokaro pass on the right for an instant check-in test. Valid passes open the gate in under 1 second.
+                {t('scannerHint')}
               </div>
             )}
           </div>
 
           <div className="card-elevated rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-extrabold text-[#0D2114]">Recent Turnstile Scans</h2>
+              <h2 className="text-sm font-extrabold text-[#0D2114]">{t('recentScans')}</h2>
               <button
                 onClick={loadLists}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#14532D] hover:underline cursor-pointer"
               >
-                <RefreshCw className="h-3 w-3" /> Refresh
+                <RefreshCw className="h-3 w-3" /> {t('refresh')}
               </button>
             </div>
             <div className="overflow-x-auto">
@@ -238,11 +240,11 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
         <div className="lg:col-span-5 card-elevated rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-extrabold text-[#0D2114]">Active Passes</h2>
-              <p className="text-xs text-[#52695B]">One-click test check-in</p>
+              <h2 className="text-sm font-extrabold text-[#0D2114]">{t('activePasses')}</h2>
+              <p className="text-xs text-[#52695B]">{t('oneClickTest')}</p>
             </div>
             <span className="rounded-full bg-[#DCF7A8] px-3 py-1 font-mono text-xs font-bold text-[#143D1D]">
-              {pendingBookings.length} open
+              {pendingBookings.length} {t('openSuffix')}
             </span>
           </div>
 
@@ -279,7 +281,7 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
                         : 'btn-lime-pill'
                     }`}
                   >
-                    {checked ? 'Re-scan' : 'Scan'}
+                    {checked ? t('rescan') : t('scan')}
                   </button>
                 </div>
               );

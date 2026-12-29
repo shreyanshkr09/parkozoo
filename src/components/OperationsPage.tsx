@@ -23,6 +23,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { DashboardMetrics, NavTab } from '../types';
+import { usePreferences } from '../context/PreferencesContext';
 
 interface OperationsPageProps {
   metrics: DashboardMetrics | null;
@@ -35,6 +36,9 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
   onRefresh,
   onNavigate,
 }) => {
+  const { theme, t, gateLabel } = usePreferences();
+  const isDark = theme === 'dark';
+
   const kpis = metrics?.kpis;
   const gates = metrics?.gates ?? [];
   const trend = metrics?.hourlyTrend ?? [];
@@ -43,12 +47,39 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
 
   const getStatusMeta = (status: string) => {
     if (status === 'CONGESTED') {
-      return { label: 'Very Busy', pill: 'bg-rose-100 text-rose-800', bar: 'bg-rose-500' };
+      return {
+        label: t('statusBusy'),
+        pill: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200',
+        bar: 'bg-rose-500',
+      };
     }
     if (status === 'BUSY') {
-      return { label: 'Moderate Crowd', pill: 'bg-amber-100 text-amber-800', bar: 'bg-amber-500' };
+      return {
+        label: t('statusModerate'),
+        pill: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200',
+        bar: 'bg-amber-500',
+      };
     }
-    return { label: 'Open & Fast', pill: 'bg-[#DCF7A8] text-[#143D1D]', bar: 'bg-[#14532D]' };
+    return {
+      label: t('statusOpen'),
+      pill: 'bg-[#DCF7A8] text-[#143D1D]',
+      bar: 'bg-[#14532D] dark:bg-[#86DC1A]',
+    };
+  };
+
+  const chartGates = gates.map((g) => ({
+    ...g,
+    displayName: gateLabel(g.gate_id, g.shortName),
+  }));
+
+  const gridStroke = isDark ? '#1E3E2B' : '#E4EFE5';
+  const tickFill = isDark ? '#A5C4B0' : '#52695B';
+  const tooltipStyle = {
+    borderRadius: '14px',
+    border: isDark ? '1px solid #264F37' : '1px solid #DCE6DD',
+    backgroundColor: isDark ? '#0B1E13' : '#FFFFFF',
+    color: isDark ? '#EDF7F0' : '#0D2114',
+    fontSize: '12px',
   };
 
   return (
@@ -57,14 +88,12 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-[#5E9E12]">
-            Updated Live Every Few Seconds
+            {t('crowdEyebrow')}
           </p>
           <h1 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold text-[#0D2114]">
-            Live Crowd &amp; Wait Times
+            {t('crowdTitle')}
           </h1>
-          <p className="mt-1 text-sm text-[#52695B]">
-            See how busy Bokaro’s park and zoo gates are right now before you step out.
-          </p>
+          <p className="mt-1 text-sm text-[#52695B]">{t('crowdSubtitle')}</p>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -72,42 +101,42 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             onClick={() => onRefresh()}
             className="inline-flex items-center gap-2 rounded-full border border-[#DCE6DD] bg-white px-4 py-2.5 text-xs font-semibold text-[#14532D] hover:bg-[#F2F9EB] cursor-pointer"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            <RefreshCw className="h-3.5 w-3.5" /> {t('refresh')}
           </button>
           <button
             onClick={() => onNavigate('book')}
             className="btn-lime-pill inline-flex items-center gap-1.5 px-5 py-2.5 text-xs cursor-pointer"
           >
-            <Ticket className="h-3.5 w-3.5" /> Book Fast QR Pass
+            <Ticket className="h-3.5 w-3.5" /> {t('bookFastBtn')}
           </button>
         </div>
       </div>
 
-      {/* Simple Everyday KPIs */}
+      {/* KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
-            label: 'Average QR Wait',
+            label: t('kpiAvgWait'),
             value: `${kpis?.avgWaitMin ?? 4.8} min`,
-            sub: `vs. ${kpis?.avgWalkinWaitMin ?? 22} min at ticket counter`,
+            sub: `${t('kpiVsCounter')} ${kpis?.avgWalkinWaitMin ?? 22} ${t('kpiCounterSuffix')}`,
             icon: Clock,
           },
           {
-            label: 'Time You Save',
-            value: `${kpis?.congestionReliefPct ?? 78}% less`,
-            sub: 'Shorter wait with online QR pass',
+            label: t('kpiTimeSaved'),
+            value: `${kpis?.congestionReliefPct ?? 78}% ${t('kpiLess')}`,
+            sub: t('kpiShorterWait'),
             icon: TrendingDown,
           },
           {
-            label: 'Fastest Entrance Now',
-            value: fastestGate?.shortName ?? 'East QR',
-            sub: `Only ~${fastestGate?.est_wait_minutes ?? 3} min wait`,
+            label: t('kpiFastest'),
+            value: fastestGate ? gateLabel(fastestGate.gate_id, fastestGate.shortName) : '—',
+            sub: `${t('kpiOnlyWait')}${fastestGate?.est_wait_minutes ?? 3} min`,
             icon: Zap,
           },
           {
-            label: 'Visitors Today',
+            label: t('kpiVisitors'),
             value: String(kpis?.totalVisitorsBooked ?? 0),
-            sub: `${kpis?.totalCheckedIn ?? 0} already inside the park`,
+            sub: `${kpis?.totalCheckedIn ?? 0} ${t('kpiInsideSuffix')}`,
             icon: Users,
           },
         ].map((item) => {
@@ -137,7 +166,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
       {/* Entrance Status Cards */}
       <div className="space-y-4">
         <h2 className="font-display text-xl font-extrabold text-[#0D2114]">
-          Entrance Status Right Now
+          {t('entranceStatusTitle')}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {gates.map((gate) => {
@@ -153,12 +182,14 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="font-display text-base font-extrabold text-[#0D2114]">
-                      {gate.shortName}
+                      {gateLabel(gate.gate_id, gate.shortName)}
                     </h3>
-                    <p className="text-[11px] text-[#5A7061] mt-0.5">{gate.qr_lanes} express QR lanes</p>
+                    <p className="text-[11px] text-[#5A7061] mt-0.5">
+                      {gate.qr_lanes} {t('expressLanes')}
+                    </p>
                   </div>
                   <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${meta.pill}`}>
-                    {isFastest ? 'Fastest' : meta.label}
+                    {isFastest ? t('statusFastest') : meta.label}
                   </span>
                 </div>
 
@@ -167,7 +198,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
                     {gate.est_wait_minutes} min
                   </span>
                   <span className="text-xs font-medium text-[#5A7061]">
-                    ~{gate.queue_length} people waiting
+                    ~{gate.queue_length} {t('peopleWaiting')}
                   </span>
                 </div>
 
@@ -179,8 +210,10 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
                     />
                   </div>
                   <div className="flex justify-between text-[11px] text-[#647B6B]">
-                    <span>Crowd level</span>
-                    <span className="font-semibold text-[#0D2114]">{gate.load_pct}% full</span>
+                    <span>{t('crowdLevel')}</span>
+                    <span className="font-semibold text-[#0D2114]">
+                      {gate.load_pct}% {t('full')}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -189,7 +222,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
         </div>
       </div>
 
-      {/* Helpful Visitor Tips */}
+      {/* Tips */}
       {recs.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
           {recs.map((rec) => {
@@ -210,7 +243,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
                     <p className="text-sm font-bold text-[#0D2114]">{cleanTitle}</p>
                     {rec.estimatedSavingsMin > 0 && (
                       <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#14532D]">
-                        Save ~{rec.estimatedSavingsMin} min
+                        {t('saveMin')}
+                        {rec.estimatedSavingsMin} min
                       </span>
                     )}
                   </div>
@@ -222,45 +256,35 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
         </div>
       )}
 
-      {/* Easy-to-read Charts */}
+      {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7 card-elevated rounded-3xl p-6 space-y-4">
           <div>
-            <h2 className="text-base font-extrabold text-[#0D2114]">
-              Best Time to Visit (Wait Time by Hour)
-            </h2>
-            <p className="text-xs text-[#5A7061]">
-              Compare standing at the ticket counter vs. walking in with a QR pass
-            </p>
+            <h2 className="text-base font-extrabold text-[#0D2114]">{t('chartWaitTitle')}</h2>
+            <p className="text-xs text-[#5A7061]">{t('chartWaitSub')}</p>
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trend} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
                 <defs>
                   <linearGradient id="walkinGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#E11D48" stopOpacity={0.2} />
+                    <stop offset="5%" stopColor="#E11D48" stopOpacity={0.22} />
                     <stop offset="95%" stopColor="#E11D48" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="qrGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#14532D" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#14532D" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor={isDark ? '#86DC1A' : '#14532D'} stopOpacity={0.32} />
+                    <stop offset="95%" stopColor={isDark ? '#86DC1A' : '#14532D'} stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4EFE5" />
-                <XAxis dataKey="slot" tick={{ fontSize: 11, fill: '#52695B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#52695B' }} unit="m" />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '14px',
-                    border: '1px solid #DCE6DD',
-                    fontSize: '12px',
-                  }}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                <XAxis dataKey="slot" tick={{ fontSize: 11, fill: tickFill }} />
+                <YAxis tick={{ fontSize: 11, fill: tickFill }} unit="m" />
+                <Tooltip contentStyle={tooltipStyle} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 <Area
                   type="monotone"
                   dataKey="walkinWait"
-                  name="Ticket Counter Line (min)"
+                  name={t('chartCounterLegend')}
                   stroke="#E11D48"
                   strokeWidth={2}
                   fill="url(#walkinGrad)"
@@ -268,8 +292,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
                 <Area
                   type="monotone"
                   dataKey="qrWait"
-                  name="Online QR Pass (min)"
-                  stroke="#14532D"
+                  name={t('chartQrLegend')}
+                  stroke={isDark ? '#86DC1A' : '#14532D'}
                   strokeWidth={2.5}
                   fill="url(#qrGrad)"
                 />
@@ -280,26 +304,18 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
 
         <div className="lg:col-span-5 card-elevated rounded-3xl p-6 space-y-4">
           <div>
-            <h2 className="text-base font-extrabold text-[#0D2114]">
-              How Busy Is Each Gate?
-            </h2>
-            <p className="text-xs text-[#5A7061]">Lower percentage means a faster walk inside</p>
+            <h2 className="text-base font-extrabold text-[#0D2114]">{t('chartGateTitle')}</h2>
+            <p className="text-xs text-[#5A7061]">{t('chartGateSub')}</p>
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={gates} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4EFE5" />
-                <XAxis dataKey="shortName" tick={{ fontSize: 11, fill: '#52695B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#52695B' }} domain={[0, 100]} unit="%" />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '14px',
-                    border: '1px solid #DCE6DD',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="load_pct" name="Crowd %" radius={[10, 10, 0, 0]}>
-                  {gates.map((entry) => (
+              <BarChart data={chartGates} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                <XAxis dataKey="displayName" tick={{ fontSize: 11, fill: tickFill }} />
+                <YAxis tick={{ fontSize: 11, fill: tickFill }} domain={[0, 100]} unit="%" />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Bar dataKey="load_pct" name={t('crowdLevel')} radius={[10, 10, 0, 0]}>
+                  {chartGates.map((entry) => (
                     <Cell
                       key={entry.gate_id}
                       fill={
@@ -307,7 +323,9 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
                           ? '#E11D48'
                           : entry.status === 'BUSY'
                             ? '#D97706'
-                            : '#14532D'
+                            : isDark
+                              ? '#86DC1A'
+                              : '#14532D'
                       }
                     />
                   ))}
@@ -318,21 +336,17 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
         </div>
       </div>
 
-      {/* Friendly Call-to-Action Banner */}
+      {/* CTA Banner */}
       <div className="panel-forest rounded-3xl p-7 sm:p-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
         <div className="space-y-1.5">
-          <h3 className="font-display text-2xl font-extrabold text-white">
-            Skip the afternoon rush today
-          </h3>
-          <p className="text-sm text-emerald-100/80">
-            Book an off-peak slot online and save both time and up to 15% on entry tickets.
-          </p>
+          <h3 className="font-display text-2xl font-extrabold text-white">{t('ctaSkipTitle')}</h3>
+          <p className="text-sm text-emerald-100/80">{t('ctaSkipDesc')}</p>
         </div>
         <button
           onClick={() => onNavigate('book')}
           className="btn-lime-pill shrink-0 inline-flex items-center gap-2 px-6 py-3 text-sm cursor-pointer"
         >
-          <span>Reserve Your Pass</span>
+          <span>{t('ctaReserve')}</span>
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>
