@@ -5,19 +5,16 @@ import type { NavTab } from '../types';
 interface NavbarProps {
   activeTab: NavTab;
   onSelect: (tab: NavTab) => void;
-  unsyncedCount: number;
   avgWaitMin: number;
 }
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string }> = [
   { id: 'overview', label: 'Home' },
+  { id: 'operations', label: 'Live Crowd' },
   { id: 'scanner', label: 'Gate Scanner' },
-  { id: 'operations', label: 'Operations' },
-  { id: 'pipeline', label: 'OLake' },
-  { id: 'contribute', label: 'GitHub' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCount, avgWaitMin }) => {
+export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, avgWaitMin }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -34,13 +31,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCou
           <div className="leading-tight">
             <span className="font-display text-base font-extrabold tracking-tight text-white">Parkozoo</span>
             <p className="hidden sm:block text-[10px] font-medium tracking-wider text-emerald-200 uppercase">
-              Queue-Less · OLake
+              Bokaro Parks &amp; Zoo
             </p>
           </div>
         </button>
 
-        {/* Centered Nav Links matching screenshot 1 */}
-        <nav className="hidden lg:flex items-center gap-7">
+        {/* Centered Nav Links */}
+        <nav className="hidden lg:flex items-center gap-8">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -52,21 +49,17 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelect, unsyncedCou
                 }`}
               >
                 {item.label}
-                {item.id === 'pipeline' && unsyncedCount > 0 && (
-                  <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#86DC1A] px-1 font-mono text-[10px] font-bold text-[#0D2615]">
-                    {unsyncedCount}
-                  </span>
-                )}
               </button>
             );
           })}
         </nav>
 
-        {/* Right Live Indicator + Lime Pill CTA matching screenshot 1 */}
+        {/* Right Live Indicator + Lime Pill CTA */}
         <div className="flex items-center gap-3">
           <button
             onClick={() => onSelect('operations')}
-            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-50 hover:bg-white/20 transition-colors cursor-pointer"
+            title="Current average QR entry wait"
           >
             <span className="h-2 w-2 rounded-full bg-[#86DC1A] animate-pulse-soft" />
             <span>{avgWaitMin}m wait</span>

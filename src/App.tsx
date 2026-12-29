@@ -6,8 +6,6 @@ import { OverviewPage } from './components/OverviewPage';
 import { BookPassPage } from './components/BookPassPage';
 import { GateScannerPage } from './components/GateScannerPage';
 import { OperationsPage } from './components/OperationsPage';
-import { PipelinePage } from './components/PipelinePage';
-import { ContributePage } from './components/ContributePage';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
@@ -52,9 +50,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const unsyncedCount =
-    (metrics?.kpis.unsyncedEvents ?? 0) + (metrics?.kpis.unsyncedS3Files ?? 0);
-
   const isHome = activeTab === 'overview';
 
   return (
@@ -62,14 +57,13 @@ export default function App() {
       <Navbar
         activeTab={activeTab}
         onSelect={handleSelectTab}
-        unsyncedCount={unsyncedCount}
         avgWaitMin={metrics?.kpis.avgWaitMin ?? 4.8}
       />
 
       <main className={isHome ? 'flex-1 w-full' : 'flex-1 mx-auto w-full max-w-7xl px-4 sm:px-8 pt-6'}>
         {error && (
           <div className="mx-auto max-w-7xl mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-            API connection error: {error}
+            Could not load live updates right now: {error}
           </div>
         )}
 
@@ -96,21 +90,21 @@ export default function App() {
         )}
 
         {activeTab === 'operations' && (
-          <OperationsPage metrics={metrics} onRefresh={refreshMetrics} />
+          <OperationsPage
+            metrics={metrics}
+            onRefresh={refreshMetrics}
+            onNavigate={handleSelectTab}
+          />
         )}
-
-        {activeTab === 'pipeline' && <PipelinePage onSynced={refreshMetrics} />}
-
-        {activeTab === 'contribute' && <ContributePage />}
       </main>
 
       <footer className="bg-[#0A2013] py-8 text-emerald-100/75 no-print">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
           <span>
-            <strong className="text-white">Parkozoo</strong> — Queue-less Parks &amp; Zoo · Open-Source Portfolio Project
+            <strong className="text-white">Parkozoo</strong> — Queue-less Parks &amp; Zoo · Bokaro Steel City
           </span>
-          <span className="font-mono text-[11px]">
-            OLake · Apache Kafka · S3/MinIO · <span className="text-[#86DC1A]">Iceberg &amp; Parquet</span>
+          <span className="text-emerald-200/75">
+            Open daily · Instant QR entry · Parks <strong className="text-white">₹20</strong> · Zoo <strong className="text-white">₹30</strong>
           </span>
         </div>
       </footer>

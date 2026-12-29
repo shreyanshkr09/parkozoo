@@ -19,6 +19,7 @@
     color: #102618;
     font-family: var(--font-sans);
   }
+
   body {
     background-color: #FFFFFF;
     color: #102618;
@@ -36,6 +37,7 @@
   border-radius: 9999px;
   transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
+
 .btn-lime-pill:hover {
   background-color: #9BF02B;
   transform: translateY(-1px);
@@ -54,8 +56,17 @@
 }
 
 @keyframes pulse-soft {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.92); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
 }
 
 .animate-pulse-soft {
@@ -66,24 +77,33 @@
   width: 6px;
   height: 6px;
 }
+
 .slim-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .slim-scroll::-webkit-scrollbar-thumb {
   background: rgba(134, 220, 26, 0.35);
   border-radius: 9999px;
 }
+
 .slim-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(134, 220, 26, 0.65);
 }
 
 @media print {
-  header, nav, footer, .no-print {
+
+  header,
+  nav,
+  footer,
+  .no-print {
     display: none !important;
   }
+
   body {
     background: #FFFFFF !important;
   }
+
   .print-pass {
     box-shadow: none !important;
     border: 2px solid #0F2B1A !important;

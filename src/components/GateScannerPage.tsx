@@ -171,7 +171,7 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-xs font-bold uppercase">{lastResult.scan.status}</span>
                     <span className="font-mono text-[11px] opacity-80">
-                      {lastResult.scan.scan_duration_ms} ms · Kafka #{lastResult.scan._kafka_offset}
+                      Verified in {lastResult.scan.scan_duration_ms} ms
                     </span>
                   </div>
                   <p className="mt-1 font-medium">{lastResult.message}</p>
@@ -179,7 +179,7 @@ export const GateScannerPage: React.FC<GateScannerPageProps> = ({ gates, onScann
               </div>
             ) : (
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4 text-xs text-emerald-100/80">
-                Click any active Bokaro pass on the right for an instant scan test. Every check-in streams to Kafka <code className="font-mono text-[#A8F542]">gate_entry_scans</code>.
+                Click any active Bokaro pass on the right for an instant check-in test. Valid passes open the gate in under 1 second.
               </div>
             )}
           </div>

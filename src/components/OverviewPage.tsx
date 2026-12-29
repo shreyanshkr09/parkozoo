@@ -137,8 +137,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ metrics, onNavigate,
                 Parks Queue-Free
               </h1>
               <p className="max-w-lg text-base sm:text-lg leading-relaxed text-emerald-50/90">
-                Book ₹20 park &amp; ₹30 zoo QR passes with instant ride add-ons — powered by{' '}
-                <strong className="text-[#B4F85A]">OLake</strong> syncing Kafka &amp; S3 into Apache Iceberg.
+                Book ₹20 park &amp; ₹30 zoo QR passes with instant ride add-ons, check live crowd levels, and walk straight in.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
@@ -148,11 +147,11 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ metrics, onNavigate,
                   Explore Parks &amp; Zoo
                 </button>
                 <button
-                  onClick={() => onNavigate('pipeline')}
+                  onClick={() => onNavigate('operations')}
                   className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-colors cursor-pointer"
                 >
-                  <Database className="h-4 w-4 text-[#A8F542]" />
-                  <span>OLake Studio</span>
+                  <Clock className="h-4 w-4 text-[#A8F542]" />
+                  <span>Check Live Crowd</span>
                 </button>
               </div>
             </div>
@@ -277,11 +276,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ metrics, onNavigate,
                 <button
                   key={f}
                   onClick={() => setActiveFilter(f)}
-                  className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#86DC1A] text-[#0D2615] shadow-md'
-                      : 'bg-white/90 text-[#102618] hover:bg-white'
-                  }`}
+                  className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${active
+                    ? 'bg-[#86DC1A] text-[#0D2615] shadow-md'
+                    : 'bg-white/90 text-[#102618] hover:bg-white'
+                    }`}
                 >
                   {f}
                 </button>
@@ -445,46 +443,47 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ metrics, onNavigate,
         </div>
       </section>
 
-      {/* 5. OLAKE ARCHITECTURE BAND */}
+      {/* 5. HOW QUEUE-LESS ENTRY WORKS */}
       <section className="bg-[#0F2B1A] py-16 text-white">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-[#86DC1A]">
-                Real-Time Data Engineering
+                Simple &amp; Fast
               </p>
               <h2 className="mt-1 font-display text-3xl font-extrabold">
-                Powered by OLake Lakehouse
+                How Queue-Less Entry Works
               </h2>
             </div>
             <button
-              onClick={() => onNavigate('pipeline')}
+              onClick={() => onNavigate('book')}
               className="btn-lime-pill inline-flex items-center gap-2 px-5 py-2.5 text-sm cursor-pointer"
             >
-              <span>Open Pipeline Studio</span>
+              <span>Book Your Pass</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-5 md:grid-cols-3">
             {[
-              { title: 'QR Passes & Rides', desc: '₹20/₹30 Bokaro bookings & instant QR scans.', icon: QrCode },
-              { title: 'Apache Kafka', desc: 'Live strict_cdc streams for bookings & queues.', icon: Zap },
-              { title: 'S3 / MinIO', desc: 'Historical footfall Parquet batch archives.', icon: Cloud },
-              { title: 'OLake Go Engine', desc: 'Deduplicates with booking_id & normalizes JSON.', icon: Layers },
-              { title: 'Iceberg & Parquet', desc: 'ACID snapshots & real .parquet exports.', icon: ShieldCheck },
+              { step: '01', title: 'Choose Park & Rides', desc: 'Pick J.N. Zoo, City Park, Garga Dam or Surya Surovar Park, add Boat, Bull or Rope rides, and choose a quieter slot.', icon: Layers },
+              { step: '02', title: 'Get Instant QR Pass', desc: 'Download or print your single QR pass — automatically routed to the least crowded gate right now.', icon: QrCode },
+              { step: '03', title: 'Scan & Walk Straight In', desc: 'Skip the paper-ticket counter completely and enter through the Express QR lane in under a second.', icon: ShieldCheck },
             ].map((node) => {
               const Icon = node.icon;
               return (
                 <div
-                  key={node.title}
-                  className="rounded-2xl border border-white/15 bg-white/5 p-5 space-y-3 backdrop-blur-sm"
+                  key={node.step}
+                  className="rounded-2xl border border-white/15 bg-white/5 p-6 space-y-3 backdrop-blur-sm"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#86DC1A] text-[#0D2615]">
-                    <Icon className="h-5 w-5" />
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#86DC1A] text-[#0D2615]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="font-mono text-xs font-bold text-[#A8F542]">{node.step}</span>
                   </div>
-                  <h3 className="font-display text-base font-bold">{node.title}</h3>
-                  <p className="text-xs leading-relaxed text-emerald-100/75">{node.desc}</p>
+                  <h3 className="font-display text-lg font-bold">{node.title}</h3>
+                  <p className="text-sm leading-relaxed text-emerald-100/75">{node.desc}</p>
                 </div>
               );
             })}
